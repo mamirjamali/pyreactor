@@ -349,8 +349,7 @@ class Tensor:
             strides=new_strides,
             offset=self.offset,
         )
-
-    
+ 
     def expand(self, *shape):
         # Support tuple/list input
         if len(shape) == 1 and isinstance(shape[0], (tuple, list)):
@@ -660,3 +659,81 @@ class Tensor:
             return
 
         self._set_integer_indexed(indices, value)
+
+
+def concatenate(tensors, dim=0):
+    # Validate input
+    if not isinstance(tensors, (tuple, list)):
+        raise TypeError("Tensors must be a tuple or list.")
+
+    if len(tensors) == 0:
+        raise ValueError("At least one tensor is required.")
+
+    if any(not isinstance(t, Tensor) for t in tensors):
+        raise TypeError("All elements must be Tensor instances.")
+
+    # Validate dimensions
+    ndim = len(tensors[0].shape)
+
+    if ndim == 0:
+        raise ValueError("Cannot concatenate scalar tensors.")
+
+    if not isinstance(dim, int) or isinstance(dim, bool):
+        raise TypeError("Dimension must be an integer.")
+
+    if dim < 0:
+        dim += ndim
+
+    if dim < 0 or dim >= ndim:
+        raise IndexError("Dimension out of range.")
+
+    # Validate shapes
+    reference_shape = tensors[0].shape
+
+    for tensor in tensors[1:]:
+        if len(tensor.shape) != ndim:
+            raise ValueError("All tensors must have the same number of dimensions.")
+
+        for i in range(ndim):
+            if i == dim:
+                continue
+
+            if tensor.shape[i] != reference_shape[i]:
+                raise ValueError(
+                    "All dimensions except the concatenation dimension "
+                    "must have the same size."
+                )
+
+    # Calculate output shape
+    new_shape = list(reference_shape)
+
+    new_shape[dim] = sum(
+        tensor.shape[dim] for tensor in tensors
+    )
+
+    new_shape = tuple(new_shape)
+
+    # Calculate output data
+    new_data = []
+
+    for output_coord in iter_coordinates(new_shape):
+
+        dim_index = output_coord[dim]
+
+        for tensor in tensors:
+
+            if dim_index < tensor.shape[dim]:
+
+                source_coord = list(output_coord)
+                source_coord[dim] = dim_index
+
+                value = tensor._get_integer_indexed(
+                    tuple(source_coord)
+                )
+
+                new_data.append(value)
+                break
+
+            dim_index -= tensor.shape[dim]
+
+    return Tensor(new_data, new_shape)

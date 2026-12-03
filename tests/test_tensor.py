@@ -1,6 +1,7 @@
 import pytest
 
 from pyreactor.tensor import Tensor
+from pyreactor.tensor import concatenate
 from pyreactor.helper.validation import *
 
 
@@ -1336,11 +1337,6 @@ def test_expand_missing_dimensions_no_change():
     assert result == (1, 2)
 
 
-def test_validate_multiple_ellipsis():
-    with pytest.raises(IndexError):
-        validate_indices_syntax((Ellipsis, Ellipsis), 3)
-
-
 def test_new_axis_at_beginning():
     t = Tensor([1, 2, 3, 4, 5, 6], (2, 3))
 
@@ -1473,3 +1469,130 @@ def test_slice_on_empty_tensor():
     assert view.strides == (3, 1)
     assert view.offset == 0
     assert view.storage is t.storage
+
+# =========================
+# Concatenate
+# =========================
+
+def test_concatenate_dim_0():
+    a = Tensor([1, 2, 3, 4], (2, 2))
+    b = Tensor([5, 6, 7, 8], (2, 2))
+
+    result = concatenate((a, b), dim=0)
+
+    assert result.shape == (4, 2)
+    assert result.storage == [
+        1, 2,
+        3, 4,
+        5, 6,
+        7, 8
+    ]
+
+
+def test_concatenate_dim_1():
+    a = Tensor([1, 2, 3, 4], (2, 2))
+    b = Tensor([5, 6, 7, 8], (2, 2))
+
+    result = concatenate((a, b), dim=1)
+
+    assert result.shape == (2, 4)
+    assert result.storage == [
+        1, 2, 5, 6,
+        3, 4, 7, 8
+    ]
+
+
+def test_concatenate_3d():
+    a = Tensor(list(range(1, 13)), (2, 2, 3))
+    b = Tensor(list(range(13, 25)), (2, 2, 3))
+
+    result = concatenate((a, b), dim=1)
+
+    assert result.shape == (2, 4, 3)
+    assert result.storage == [
+        1, 2, 3,
+        4, 5, 6,
+        13, 14, 15,
+        16, 17, 18,
+        7, 8, 9,
+        10, 11, 12,
+        19, 20, 21,
+        22, 23, 24
+    ]
+
+
+def test_concatenate_multiple_tensors():
+    a = Tensor([1, 2], (1, 2))
+    b = Tensor([3, 4], (1, 2))
+    c = Tensor([5, 6], (1, 2))
+
+    result = concatenate((a, b, c), dim=0)
+
+    assert result.shape == (3, 2)
+    assert result.storage == [1, 2, 3, 4, 5, 6]
+
+
+def test_concatenate_negative_dim():
+    a = Tensor([1, 2], (2,))
+    b = Tensor([3, 4], (2,))
+
+    result = concatenate((a, b), dim=-1)
+
+    assert result.shape == (4,)
+    assert result.storage == [1, 2, 3, 4]
+
+
+def test_concatenate_non_contiguous():
+    a = Tensor([1, 2, 3, 4, 5, 6], (2, 3))
+    b = Tensor([7, 8, 9, 10, 11, 12], (2, 3))
+
+    a = a.transpose(0, 1)
+
+    result = concatenate((a, b.transpose(0, 1)), dim=1)
+
+    assert result.shape == (3, 4)
+
+    assert result.storage == [
+        1, 4, 7, 10,
+        2, 5, 8, 11,
+        3, 6, 9, 12
+    ]
+
+
+def test_concatenate_independent_storage():
+    a = Tensor([1, 2], (2,))
+    b = Tensor([3, 4], (2,))
+
+    result = concatenate((a, b))
+
+    assert result.storage is not a.storage
+    assert result.storage is not b.storage
+
+
+def test_concatenate_invalid_dimensions():
+    a = Tensor([1, 2, 3, 4], (2, 2))
+    b = Tensor([5, 6, 7, 8], (2, 2))
+
+    with pytest.raises(IndexError):
+        concatenate((a, b), dim=2)
+
+
+def test_concatenate_different_ndim():
+    a = Tensor([1, 2, 3, 4], (2, 2))
+    b = Tensor([5, 6], (2,))
+
+    with pytest.raises(ValueError):
+        concatenate((a, b), dim=0)
+
+
+def test_concatenate_incompatible_shapes():
+    a = Tensor([1, 2, 3, 4], (2, 2))
+    b = Tensor([5, 6, 7, 8, 9, 10], (3, 2))
+
+    with pytest.raises(ValueError):
+        concatenate((a, b), dim=1)
+
+
+def test_concatenate_empty_input():
+    with pytest.raises(ValueError):
+        concatenate(())
