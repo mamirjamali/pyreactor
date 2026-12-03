@@ -662,6 +662,21 @@ class Tensor:
 
 
 def concatenate(tensors, dim=0):
+    """
+    Concatenate a sequence of tensors along a specified dimension.
+
+    Args:
+        tensors (list or tuple of Tensor): The tensors to concatenate. All must have the same shape except in the concatenation dimension.
+        dim (int, optional): The dimension along which to concatenate. Defaults to 0.
+
+    Returns:
+        Tensor: A new tensor resulting from concatenation along the specified dimension.
+
+    Raises:
+        TypeError: If input types are incorrect.
+        ValueError: If tensor shapes are incompatible or input is empty.
+        IndexError: If the specified dimension is out of range.
+    """
     # Validate input
     if not isinstance(tensors, (tuple, list)):
         raise TypeError("Tensors must be a tuple or list.")
