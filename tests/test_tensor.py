@@ -2,6 +2,7 @@ import pytest
 
 from pyreactor.tensor import Tensor
 from pyreactor.tensor import concatenate
+from pyreactor.tensor import stack
 from pyreactor.helper.validation import *
 
 
@@ -1596,3 +1597,95 @@ def test_concatenate_incompatible_shapes():
 def test_concatenate_empty_input():
     with pytest.raises(ValueError):
         concatenate(())
+
+# =========================
+# Stack
+# =========================
+def test_stack_dim_0():
+    a = Tensor([1, 2, 3, 4], (2, 2))
+    b = Tensor([5, 6, 7, 8], (2, 2))
+
+    result = stack((a, b), dim=0)
+
+    assert result.shape == (2, 2, 2)
+    assert result.storage == [
+        1, 2, 3, 4,
+        5, 6, 7, 8
+    ]
+
+
+def test_stack_dim_1():
+    a = Tensor([1, 2, 3, 4], (2, 2))
+    b = Tensor([5, 6, 7, 8], (2, 2))
+
+    result = stack((a, b), dim=1)
+
+    assert result.shape == (2, 2, 2)
+    assert result.storage == [
+        1, 2, 5, 6,
+        3, 4, 7, 8
+    ]
+
+
+def test_stack_dim_2():
+    a = Tensor([1, 2, 3, 4], (2, 2))
+    b = Tensor([5, 6, 7, 8], (2, 2))
+
+    result = stack((a, b), dim=2)
+
+    assert result.shape == (2, 2, 2)
+    assert result.storage == [
+        1, 5, 2, 6,
+        3, 7, 4, 8
+    ]
+
+
+def test_stack_multiple_tensors():
+    a = Tensor([1, 2], (1, 2))
+    b = Tensor([3, 4], (1, 2))
+    c = Tensor([5, 6], (1, 2))
+
+    result = stack((a, b, c), dim=0)
+
+    assert result.shape == (3, 1, 2)
+    assert result.storage == [1, 2, 3, 4, 5, 6]
+
+
+def test_stack_negative_dim():
+    a = Tensor([1, 2, 3, 4], (2, 2))
+    b = Tensor([5, 6, 7, 8], (2, 2))
+
+    result = stack((a, b), dim=-1)
+
+    assert result.shape == (2, 2, 2)
+
+
+def test_stack_different_shapes():
+    a = Tensor([1, 2, 3, 4], (2, 2))
+    b = Tensor([1, 2, 3, 4, 5, 6], (2, 3))
+
+    with pytest.raises(ValueError):
+        stack((a, b))
+
+
+def test_stack_independent_storage():
+    a = Tensor([1, 2], (2,))
+    b = Tensor([3, 4], (2,))
+
+    result = stack((a, b))
+
+    assert result.storage is not a.storage
+    assert result.storage is not b.storage
+
+
+def test_stack_invalid_dim():
+    a = Tensor([1, 2], (2,))
+    b = Tensor([3, 4], (2,))
+
+    with pytest.raises(IndexError):
+        stack((a, b), dim=2)
+
+
+def test_stack_empty_input():
+    with pytest.raises(ValueError):
+        stack(())
