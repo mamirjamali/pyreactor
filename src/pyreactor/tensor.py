@@ -752,3 +752,43 @@ def concatenate(tensors, dim=0):
             dim_index -= tensor.shape[dim]
 
     return Tensor(new_data, new_shape)
+
+def stack(tensors, dim=0):
+    # Validate input
+    if not isinstance(tensors, (tuple, list)):
+        raise TypeError("Tensors must be a tuple or list.")
+
+    if len(tensors) == 0:
+        raise ValueError("At least one tensor is required.")
+
+    if any(not isinstance(t, Tensor) for t in tensors):
+        raise TypeError("All elements must be Tensor instances.")
+
+    # Validate shapes
+    reference_shape = tensors[0].shape
+    ndim = len(reference_shape)
+
+    for tensor in tensors[1:]:
+        if tensor.shape != reference_shape:
+            raise ValueError(
+                "All tensors must have the same shape."
+            )
+
+    # Validate dimension
+    if not isinstance(dim, int) or isinstance(dim, bool):
+        raise TypeError("Dimension must be an integer.")
+
+    if dim < 0:
+        dim += ndim + 1
+
+    if dim < 0 or dim > ndim:
+        raise IndexError("Dimension out of range.")
+
+    # Add a new dimension to each tensor
+    expanded = [
+        tensor.unsqueeze(dim)
+        for tensor in tensors
+    ]
+
+    # Concatenate along the new dimension
+    return concatenate(expanded, dim=dim)
