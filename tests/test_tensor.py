@@ -4,6 +4,8 @@ from pyreactor.tensor import Tensor
 from pyreactor.tensor import concatenate
 from pyreactor.tensor import stack
 from pyreactor.tensor import split
+from pyreactor.tensor import chunk
+
 from pyreactor.helper.validation import *
 
 
@@ -1782,3 +1784,77 @@ def test_split_invalid_dimension():
 
     with pytest.raises(IndexError):
         split(a, 2, dim=1)
+# =========================
+# Chunck
+# =========================
+
+def test_chunk_dim_0():
+    a = Tensor(list(range(1, 29)), (7, 4))
+
+    parts = chunk(a, 3, dim=0)
+
+    assert len(parts) == 3
+    assert parts[0].shape == (3, 4)
+    assert parts[1].shape == (3, 4)
+    assert parts[2].shape == (1, 4)
+
+
+def test_chunk_dim_1():
+    a = Tensor(list(range(1, 13)), (3, 4))
+
+    parts = chunk(a, 3, dim=1)
+
+    assert len(parts) == 2
+    assert parts[0].shape == (3, 2)
+    assert parts[1].shape == (3, 2)
+
+
+def test_chunk_more_chunks_than_elements():
+    a = Tensor([1, 2, 3], (3,))
+
+    parts = chunk(a, 5)
+
+    assert len(parts) == 3
+    assert parts[0].shape == (1,)
+    assert parts[1].shape == (1,)
+    assert parts[2].shape == (1,)
+
+
+def test_chunk_negative_dim():
+    a = Tensor(list(range(1, 13)), (3, 4))
+
+    parts = chunk(a, 2, dim=-1)
+
+    assert len(parts) == 2
+    assert parts[0].shape == (3, 2)
+    assert parts[1].shape == (3, 2)
+
+
+def test_chunk_returns_views():
+    a = Tensor([1, 2, 3, 4, 5, 6], (6,))
+
+    parts = chunk(a, 2)
+
+    assert parts[0].storage is a.storage
+    assert parts[1].storage is a.storage
+
+    parts[0][0] = 100
+
+    assert a[0] == 100
+
+
+def test_chunk_invalid_chunks():
+    a = Tensor([1, 2, 3, 4], (4,))
+
+    with pytest.raises(ValueError):
+        chunk(a, 0)
+
+    with pytest.raises(ValueError):
+        chunk(a, -2)
+
+
+def test_chunk_invalid_dimension():
+    a = Tensor([1, 2, 3, 4], (4,))
+
+    with pytest.raises(IndexError):
+        chunk(a, 2, dim=1)

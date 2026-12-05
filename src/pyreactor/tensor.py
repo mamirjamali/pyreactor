@@ -869,3 +869,43 @@ def split(tensor, split_size_or_sections, dim=0):
         start += size
 
     return tuple(parts)
+
+def chunk(tensor, chunks, dim=0):
+    # Validate tensor
+    if not isinstance(tensor, Tensor):
+        raise TypeError("Input must be a Tensor.")
+
+    ndim = len(tensor.shape)
+
+    if ndim == 0:
+        raise ValueError("Cannot chunk a scalar tensor.")
+
+    # Validate chunks
+    if not isinstance(chunks, int) or isinstance(chunks, bool):
+        raise TypeError("Chunks must be an integer.")
+
+    if chunks <= 0:
+        raise ValueError("Chunks must be positive.")
+
+    # Validate dimension
+    if not isinstance(dim, int) or isinstance(dim, bool):
+        raise TypeError("Dimension must be an integer.")
+
+    if dim < 0:
+        dim += ndim
+
+    if dim < 0 or dim >= ndim:
+        raise IndexError("Dimension out of range.")
+
+    dim_size = tensor.shape[dim]
+
+    # Handle empty dimension
+    if dim_size == 0:
+        return (tensor,)
+
+    # Calculate chunk size
+    chunk_size = (dim_size + chunks - 1) // chunks
+
+    # Reuse split
+    return split(tensor, chunk_size, dim=dim)
+
