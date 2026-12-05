@@ -792,3 +792,80 @@ def stack(tensors, dim=0):
 
     # Concatenate along the new dimension
     return concatenate(expanded, dim=dim)
+
+def split(tensor, split_size_or_sections, dim=0):
+    # Validate tensor
+    if not isinstance(tensor, Tensor):
+        raise TypeError("Input must be a Tensor.")
+
+    ndim = len(tensor.shape)
+
+    if ndim == 0:
+        raise ValueError("Cannot split a scalar tensor.")
+
+    # Validate dimension
+    if not isinstance(dim, int) or isinstance(dim, bool):
+        raise TypeError("Dimension must be an integer.")
+
+    if dim < 0:
+        dim += ndim
+
+    if dim < 0 or dim >= ndim:
+        raise IndexError("Dimension out of range.")
+
+    dim_size = tensor.shape[dim]
+
+    # Determine section sizes
+    if isinstance(split_size_or_sections, int) and not isinstance(
+        split_size_or_sections, bool
+    ):
+        split_size = split_size_or_sections
+
+        if split_size <= 0:
+            raise ValueError("Split size must be positive.")
+
+        sizes = []
+
+        start = 0
+
+        while start < dim_size:
+            current_size = min(split_size, dim_size - start)
+            sizes.append(current_size)
+            start += current_size
+
+    elif isinstance(split_size_or_sections, (tuple, list)):
+        sizes = list(split_size_or_sections)
+
+        if any(
+            not isinstance(size, int) or isinstance(size, bool)
+            for size in sizes
+        ):
+            raise TypeError("All section sizes must be integers.")
+
+        if any(size < 0 for size in sizes):
+            raise ValueError("Section sizes cannot be negative.")
+
+        if sum(sizes) != dim_size:
+            raise ValueError(
+                "Sum of section sizes must equal the dimension size."
+            )
+
+    else:
+        raise TypeError(
+            "Split size must be an integer, tuple, or list."
+        )
+
+    # Create tensor views
+    parts = []
+    start = 0
+
+    for size in sizes:
+        indices = [slice(None)] * ndim
+        indices[dim] = slice(start, start + size)
+
+        part = tensor[tuple(indices)]
+        parts.append(part)
+
+        start += size
+
+    return tuple(parts)
