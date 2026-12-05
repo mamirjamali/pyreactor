@@ -3,6 +3,7 @@ import pytest
 from pyreactor.tensor import Tensor
 from pyreactor.tensor import concatenate
 from pyreactor.tensor import stack
+from pyreactor.tensor import split
 from pyreactor.helper.validation import *
 
 
@@ -1689,3 +1690,95 @@ def test_stack_invalid_dim():
 def test_stack_empty_input():
     with pytest.raises(ValueError):
         stack(())
+# =========================
+# Stack
+# =========================
+def test_split_integer_size():
+    a = Tensor(list(range(1, 15)), (7, 2))
+
+    parts = split(a, 3, dim=0)
+
+    assert len(parts) == 3
+    assert parts[0].shape == (3, 2)
+    assert parts[1].shape == (3, 2)
+    assert parts[2].shape == (1, 2)
+
+
+def test_split_custom_sections():
+    a = Tensor(list(range(1, 15)), (7, 2))
+
+    parts = split(a, [2, 3, 2], dim=0)
+
+    assert len(parts) == 3
+    assert parts[0].shape == (2, 2)
+    assert parts[1].shape == (3, 2)
+    assert parts[2].shape == (2, 2)
+
+
+def test_split_dim_1():
+    a = Tensor(list(range(1, 13)), (3, 4))
+
+    parts = split(a, 2, dim=1)
+
+    assert len(parts) == 2
+
+    assert parts[0].shape == (3, 2)
+    assert parts[1].shape == (3, 2)
+
+    assert parts[0].storage is a.storage
+    assert parts[1].storage is a.storage
+
+    assert [
+        parts[0][i, j]
+        for i in range(3)
+        for j in range(2)
+    ] == [1, 2, 5, 6, 9, 10]
+
+    assert [
+        parts[1][i, j]
+        for i in range(3)
+        for j in range(2)
+    ] == [3, 4, 7, 8, 11, 12]
+
+
+def test_split_negative_dim():
+    a = Tensor(list(range(1, 13)), (3, 4))
+
+    parts = split(a, 2, dim=-1)
+
+    assert len(parts) == 2
+    assert parts[0].shape == (3, 2)
+    assert parts[1].shape == (3, 2)
+
+
+def test_split_returns_views():
+    a = Tensor([1, 2, 3, 4, 5, 6], (3, 2))
+
+    parts = split(a, 1, dim=0)
+
+    assert parts[0].storage is a.storage
+
+    parts[0][0, 0] = 100
+
+    assert a[0, 0] == 100
+
+
+def test_split_invalid_sections():
+    a = Tensor(list(range(1, 15)), (7, 2))
+
+    with pytest.raises(ValueError):
+        split(a, [2, 3, 1], dim=0)
+
+
+def test_split_invalid_size():
+    a = Tensor([1, 2, 3, 4], (4,))
+
+    with pytest.raises(ValueError):
+        split(a, 0)
+
+
+def test_split_invalid_dimension():
+    a = Tensor([1, 2, 3, 4], (4,))
+
+    with pytest.raises(IndexError):
+        split(a, 2, dim=1)
