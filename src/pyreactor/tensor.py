@@ -462,7 +462,13 @@ class Tensor:
             new_storage.append(self.storage[storage_index])
 
         return Tensor(new_storage, self.shape)
-
+    
+    def __sub__(self, other):
+        return self._binary_elementwise(
+            other,
+            lambda a, b: a - b
+        )
+    
     def __add__(self, other):
         return self._binary_elementwise(
             other,

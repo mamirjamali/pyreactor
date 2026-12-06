@@ -1906,3 +1906,29 @@ def test_add_different_shapes():
 
     with pytest.raises(ValueError):
         a + b
+
+
+def test_sub_tensor_tensor():
+    a = Tensor([10, 20, 30], (3,))
+    b = Tensor([1, 5, 10], (3,))
+
+    result = a - b
+
+    assert result.storage == [9, 15, 20]
+
+
+def test_sub_tensor_scalar():
+    a = Tensor([10, 20, 30], (3,))
+
+    result = a - 5
+
+    assert result.storage == [5, 15, 25]
+
+
+def test_sub_non_contiguous_tensors():
+    a = Tensor([1, 2, 3, 4, 5, 6], (2, 3))
+    b = a[:, 1:]
+
+    result = b - 1
+
+    assert result.storage == [1, 2, 4, 5]
