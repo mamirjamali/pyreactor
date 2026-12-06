@@ -1787,7 +1787,6 @@ def test_split_invalid_dimension():
 # =========================
 # Chunck
 # =========================
-
 def test_chunk_dim_0():
     a = Tensor(list(range(1, 29)), (7, 4))
 
@@ -1858,3 +1857,52 @@ def test_chunk_invalid_dimension():
 
     with pytest.raises(IndexError):
         chunk(a, 2, dim=1)
+# =========================
+# Tensor Mathematics & Operations
+# =========================
+def test_add_tensor_tensor():
+    a = Tensor([1, 2, 3], (3,))
+    b = Tensor([4, 5, 6], (3,))
+
+    result = a + b
+
+    assert result.shape == (3,)
+    assert result.storage == [5, 7, 9]
+
+
+def test_add_tensor_scalar():
+    a = Tensor([1, 2, 3], (3,))
+
+    result = a + 10
+
+    assert result.storage == [11, 12, 13]
+
+
+def test_add_non_contiguous_tensors():
+    a = Tensor([1, 2, 3, 4, 5, 6], (2, 3))
+    b = a[:, 1:]
+
+    result = b + b
+
+    assert result.shape == (2, 2)
+    assert result.storage == [4, 6, 10, 12]
+
+
+def test_add_does_not_modify_inputs():
+    a = Tensor([1, 2, 3], (3,))
+    b = Tensor([4, 5, 6], (3,))
+
+    result = a + b
+
+    assert a.storage == [1, 2, 3]
+    assert b.storage == [4, 5, 6]
+    assert result.storage is not a.storage
+    assert result.storage is not b.storage
+
+
+def test_add_different_shapes():
+    a = Tensor([1, 2], (2,))
+    b = Tensor([3, 4, 5], (3,))
+
+    with pytest.raises(ValueError):
+        a + b
