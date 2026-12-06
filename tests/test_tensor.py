@@ -1932,3 +1932,30 @@ def test_sub_non_contiguous_tensors():
     result = b - 1
 
     assert result.storage == [1, 2, 4, 5]
+
+
+def test_mul_tensor_tensor():
+    a = Tensor([1, 2, 3], (3,))
+    b = Tensor([4, 5, 6], (3,))
+
+    result = a * b
+
+    assert result.storage == [4, 10, 18]
+
+
+def test_mul_tensor_scalar():
+    a = Tensor([1, 2, 3], (3,))
+
+    result = a * 3
+
+    assert result.storage == [3, 6, 9]
+
+
+def test_mul_non_contiguous_tensors():
+    a = Tensor([1, 2, 3, 4, 5, 6], (2, 3))
+    b = a[:, 1:]
+
+    result = b * 2
+
+    assert result.shape == (2, 2)
+    assert result.storage == [4, 6, 10, 12]
