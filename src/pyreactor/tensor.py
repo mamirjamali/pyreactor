@@ -463,18 +463,6 @@ class Tensor:
 
         return Tensor(new_storage, self.shape)
     
-    def __sub__(self, other):
-        return self._binary_elementwise(
-            other,
-            lambda a, b: a - b
-        )
-    
-    def __add__(self, other):
-        return self._binary_elementwise(
-            other,
-            lambda a, b: a + b
-        )
-    
     def _binary_elementwise(self, other, operation):
         # Case 1: Tensor + Tensor
         if isinstance(other, Tensor):
@@ -698,6 +686,24 @@ class Tensor:
             return
 
         self._set_integer_indexed(indices, value)
+        
+    def __mul__(self, other):
+        return self._binary_elementwise(
+            other,
+            lambda a, b: a * b
+        )
+    
+    def __sub__(self, other):
+        return self._binary_elementwise(
+            other,
+            lambda a, b: a - b
+        )
+    
+    def __add__(self, other):
+        return self._binary_elementwise(
+            other,
+            lambda a, b: a + b
+        )
 
 
 def concatenate(tensors, dim=0):
