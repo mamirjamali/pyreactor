@@ -463,6 +463,39 @@ class Tensor:
 
         return Tensor(new_storage, self.shape)
 
+    def __add__(self, other):
+        return self._binary_elementwise(
+            other,
+            lambda a, b: a + b
+        )
+    
+    def _binary_elementwise(self, other, operation):
+        # Case 1: Tensor + Tensor
+        if isinstance(other, Tensor):
+            if self.shape != other.shape:
+                raise ValueError("Tensors must have the same shape.")
+
+        # Case 2: Tensor + Scalar
+        elif isinstance(other, (int, float)):
+            pass
+
+        else:
+            raise TypeError("Operand must be a Tensor or a numeric scalar.")
+
+        result = []
+
+        for coord in iter_coordinates(self.shape):
+            left_value = self._get_integer_indexed(coord)
+
+            if isinstance(other, Tensor):
+                right_value = other._get_integer_indexed(coord)
+            else:
+                right_value = other
+
+            result.append(operation(left_value, right_value))
+
+        return Tensor(result, self.shape)
+
     def _normalize_slice(
         self,
         item: slice,
@@ -908,4 +941,3 @@ def chunk(tensor, chunks, dim=0):
 
     # Reuse split
     return split(tensor, chunk_size, dim=dim)
-
