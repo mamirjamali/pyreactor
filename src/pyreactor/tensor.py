@@ -2,7 +2,7 @@
 from __future__ import annotations
 from collections.abc import Iterable, MutableSequence
 from typing import Any
-
+from pyreactor.operations.arithmetic import binary_elementwise
 from pyreactor.helper.iteration import iter_coordinates
 from pyreactor.helper.validation import (
     validate_indices,
@@ -463,33 +463,6 @@ class Tensor:
 
         return Tensor(new_storage, self.shape)
     
-    def _binary_elementwise(self, other, operation):
-        # Case 1: Tensor + Tensor
-        if isinstance(other, Tensor):
-            if self.shape != other.shape:
-                raise ValueError("Tensors must have the same shape.")
-
-        # Case 2: Tensor + Scalar
-        elif isinstance(other, (int, float)):
-            pass
-
-        else:
-            raise TypeError("Operand must be a Tensor or a numeric scalar.")
-
-        result = []
-
-        for coord in iter_coordinates(self.shape):
-            left_value = self._get_integer_indexed(coord)
-
-            if isinstance(other, Tensor):
-                right_value = other._get_integer_indexed(coord)
-            else:
-                right_value = other
-
-            result.append(operation(left_value, right_value))
-
-        return Tensor(result, self.shape)
-
     def _normalize_slice(
         self,
         item: slice,
@@ -686,21 +659,24 @@ class Tensor:
             return
 
         self._set_integer_indexed(indices, value)
-        
+
     def __mul__(self, other):
-        return self._binary_elementwise(
+        return binary_elementwise(
+            self,
             other,
             lambda a, b: a * b
         )
     
     def __sub__(self, other):
-        return self._binary_elementwise(
+        return binary_elementwise(
+            self,
             other,
             lambda a, b: a - b
         )
     
     def __add__(self, other):
-        return self._binary_elementwise(
+        return binary_elementwise(
+            self,
             other,
             lambda a, b: a + b
         )

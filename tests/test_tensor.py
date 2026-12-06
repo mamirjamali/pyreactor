@@ -1933,6 +1933,7 @@ def test_sub_non_contiguous_tensors():
 
     assert result.storage == [1, 2, 4, 5]
 
+
 def test_mul_tensor_tensor():
     a = Tensor([1, 2, 3], (3,))
     b = Tensor([4, 5, 6], (3,))
