@@ -659,7 +659,33 @@ class Tensor:
             return
 
         self._set_integer_indexed(indices, value)
-
+    def __rtruediv__(self, other):
+        return binary_elementwise(
+            self,
+            other,
+            lambda a, b: b / a
+        )
+    
+    def __rmul__(self, other):
+        return self.__mul__(other)
+    
+    def __rsub__(self, other):
+        return binary_elementwise(
+            self,
+            other,
+            lambda a, b: b - a
+        )
+    
+    def __radd__(self, other):
+        return self.__add__(other)
+    
+    def __truediv__(self, other):
+        return binary_elementwise(
+            self,
+            other,
+            lambda a, b: a / b
+        )
+    
     def __mul__(self, other):
         return binary_elementwise(
             self,
