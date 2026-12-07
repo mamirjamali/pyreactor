@@ -27,3 +27,26 @@ def binary_elementwise(tensor, other, operation):
         result.append(operation(left_value, right_value))
 
     return Tensor(result, tensor.shape)
+
+def broadcast_shape(shape_a, shape_b):
+    result = []
+
+    max_ndim = max(len(shape_a), len(shape_b))
+
+    for i in range(1, max_ndim + 1):
+        dim_a = shape_a[-i] if i <= len(shape_a) else 1
+        dim_b = shape_b[-i] if i <= len(shape_b) else 1
+
+        if dim_a == dim_b:
+            result.append(dim_a)
+
+        elif dim_a == 1:
+            result.append(dim_b)
+
+        elif dim_b == 1:
+            result.append(dim_a)
+
+        else:
+            raise ValueError("Shapes are not broadcastable.")
+
+    return tuple(reversed(result))
