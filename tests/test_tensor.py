@@ -5,6 +5,7 @@ from pyreactor.tensor import concatenate
 from pyreactor.tensor import stack
 from pyreactor.tensor import split
 from pyreactor.tensor import chunk
+from pyreactor.operations.arithmetic import broadcast_shape
 
 from pyreactor.helper.validation import *
 
@@ -2059,3 +2060,34 @@ def test_add_does_not_modify_inputs():
 
     with pytest.raises(ZeroDivisionError):
         a / 0
+
+# =========================
+# Broadcasting
+# =========================
+def test_broadcast_shape_same():
+    assert broadcast_shape((2, 3), (2, 3)) == (2, 3)
+
+
+def test_broadcast_shape_vector():
+    assert broadcast_shape((2, 3), (3,)) == (2, 3)
+
+
+def test_broadcast_shape_column_vector():
+    assert broadcast_shape((3, 1), (1, 4)) == (3, 4)
+
+
+def test_broadcast_shape_multiple_dimensions():
+    assert broadcast_shape((4, 1, 3), (1, 5, 1)) == (4, 5, 3)
+
+
+def test_broadcast_shape_incompatible():
+    with pytest.raises(ValueError):
+        broadcast_shape((2, 3), (2,))
+
+
+def test_broadcast_shape_scalar_shape():
+    assert broadcast_shape((), (2, 3)) == (2, 3)
+
+
+def test_broadcast_shape_both_scalars():
+    assert broadcast_shape((), ()) == ()
