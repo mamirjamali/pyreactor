@@ -5,7 +5,7 @@ from pyreactor.tensor import concatenate
 from pyreactor.tensor import stack
 from pyreactor.tensor import split
 from pyreactor.tensor import chunk
-from pyreactor.operations.arithmetic import broadcast_shape
+from pyreactor.operations.arithmetic import broadcast_shape, broadcast_coordinate
 
 from pyreactor.helper.validation import *
 
@@ -2091,3 +2091,66 @@ def test_broadcast_shape_scalar_shape():
 
 def test_broadcast_shape_both_scalars():
     assert broadcast_shape((), ()) == ()
+
+
+def test_broadcast_coordinate_vector():
+    assert broadcast_coordinate((1, 2), (3,)) == (2,)
+
+
+def test_broadcast_coordinate_column():
+    assert broadcast_coordinate((1, 2), (2, 1)) == (1, 0)
+
+
+def test_broadcast_coordinate_multiple_dimensions():
+    assert broadcast_coordinate(
+        (3, 4, 2),
+        (1, 4, 1)
+    ) == (0, 4, 0)
+
+
+def test_broadcast_coordinate_same_shape():
+    assert broadcast_coordinate(
+        (1, 2),
+        (2, 3)
+    ) == (1, 2)
+
+
+def test_broadcast_coordinate_scalar():
+    assert broadcast_coordinate((1, 2), ()) == ()
+
+
+def test_broadcast_add_matrix_vector():
+    a = Tensor([1, 2, 3, 4, 5, 6], (2, 3))
+    b = Tensor([10, 20, 30], (3,))
+
+    result = a + b
+
+    assert result.shape == (2, 3)
+    assert result.storage == [11, 22, 33, 14, 25, 36]
+
+
+def test_broadcast_add_column_vector():
+    a = Tensor([1, 2, 3, 4, 5, 6], (2, 3))
+    b = Tensor([10, 20], (2, 1))
+
+    result = a + b
+
+    assert result.shape == (2, 3)
+    assert result.storage == [11, 12, 13, 24, 25, 26]
+
+
+def test_broadcast_add_scalar():
+    a = Tensor([1, 2, 3, 4], (2, 2))
+
+    result = a + 10
+
+    assert result.shape == (2, 2)
+    assert result.storage == [11, 12, 13, 14]
+
+
+def test_broadcast_incompatible_shapes():
+    a = Tensor([1, 2, 3, 4, 5, 6], (2, 3))
+    b = Tensor([10, 20], (2,))
+
+    with pytest.raises(ValueError):
+        a + b
