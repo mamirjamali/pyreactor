@@ -1,3 +1,71 @@
-# PyReactor
+# pyreactor
 
-PyReactor is a small Python tensor library created for learning purposes. It explores how multidimensional arrays can be represented using flat storage, shapes, strides, and offsets. The project currently experiments with tensor views, indexing, transposition, and contiguous copies. It is an educational project and is not intended for production use.
+A lightweight Tensor library built from scratch in Python, inspired by PyTorch.
+
+The project focuses on understanding Tensor internals, memory management, numerical operations, and deep learning fundamentals through hands-on implementation.
+
+## Features
+
+- Tensor creation and flat storage
+- Shape, strides, and offset management
+- Indexing and slicing
+- Tensor views and shared storage
+- Transpose and permute
+- Reshape and flatten
+- Squeeze and unsqueeze
+- Expand and repeat
+- Concatenate and stack
+- Split and chunk
+- Element-wise arithmetic operations
+- Broadcasting
+
+## Project Structure
+
+```text
+src/
+└── pyreactor/
+    ├── tensor.py
+    ├── helper/
+    │   ├── iteration.py
+    │   └── validation.py
+    └── operations/
+        └── arithmetic.py
+
+tests/
+└── test_tensor.py
+```
+
+## Usage
+
+```python
+from pyreactor.tensor import Tensor, concatenate, stack
+
+a = Tensor([1, 2, 3, 4], (2, 2))
+b = Tensor([5, 6, 7, 8], (2, 2))
+
+print(a + b)
+print(a.transpose(0, 1))
+print(a.reshape(4))
+```
+
+## Running Tests
+
+```bash
+set PYTHONPATH=src && python -m pytest -v
+```
+
+## Roadmap
+
+- Broadcasting
+- Comparison and logical operations
+- Mathematical operations
+- Reduction operations
+- Matrix multiplication
+- Automatic differentiation (Autograd)
+- Neural network modules
+- Optimizers and training engine
+- CPU and GPU execution
+
+## License
+
+MIT
