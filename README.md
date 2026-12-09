@@ -44,7 +44,7 @@ a = Tensor([1, 2, 3, 4], (2, 2))
 b = Tensor([5, 6, 7, 8], (2, 2))
 
 print(a + b)
-print(a.transpose(0, 1))
+print(a.transpose())
 print(a.reshape(4))
 ```
 

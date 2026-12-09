@@ -2154,3 +2154,64 @@ def test_broadcast_incompatible_shapes():
 
     with pytest.raises(ValueError):
         a + b
+
+
+def test_broadcast_add_non_contiguous_tensor():
+    a = Tensor([1, 2, 3, 4, 5, 6], (2, 3))
+    a = a.T
+
+    b = Tensor([10, 20], (2,))
+
+    result = a + b
+
+    assert result.shape == (3, 2)
+    assert result.storage == [11, 24, 12, 25, 13, 26]
+
+
+def test_broadcast_add_two_non_contiguous_tensors():
+    a = Tensor([1, 2, 3, 4, 5, 6], (2, 3)).T
+    b = Tensor([10, 20, 30, 40, 50, 60], (2, 3)).T
+
+    result = a + b
+
+    assert result.shape == (3, 2)
+    assert result.storage == [11, 44, 22, 55, 33, 66]
+
+def test_reverse_add_with_broadcasting():
+    a = Tensor([1, 2, 3, 4, 5, 6], (2, 3))
+    b = Tensor([10, 20, 30], (3,))
+
+    result = a.__radd__(b)
+
+    assert result.shape == (2, 3)
+    assert result.storage == [11, 22, 33, 14, 25, 36]
+
+
+def test_reverse_sub_with_broadcasting():
+    a = Tensor([1, 2, 3, 4, 5, 6], (2, 3))
+    b = Tensor([10, 20, 30], (3,))
+
+    result = a.__rsub__(b)
+
+    assert result.shape == (2, 3)
+    assert result.storage == [9, 18, 27, 6, 15, 24]
+
+
+def test_reverse_mul_with_broadcasting():
+    a = Tensor([1, 2, 3, 4, 5, 6], (2, 3))
+    b = Tensor([10, 20, 30], (3,))
+
+    result = a.__rmul__(b)
+
+    assert result.shape == (2, 3)
+    assert result.storage == [10, 40, 90, 40, 100, 180]
+
+
+def test_broadcast_scalar_tensor():
+    a = Tensor([5], ())
+    b = Tensor([1, 2, 3], (3,))
+
+    result = a + b
+
+    assert result.shape == (3,)
+    assert result.storage == [6, 7, 8]
