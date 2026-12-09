@@ -1,10 +1,9 @@
 from pyreactor.helper.iteration import iter_coordinates
 
 
-def binary_elementwise(tensor, other, operation):
-    from pyreactor.tensor import Tensor
 
-    if isinstance(other, Tensor):
+def binary_elementwise(tensor, other, operation):
+    if isinstance(other, type(tensor)):
         output_shape = broadcast_shape(tensor.shape, other.shape)
 
     elif isinstance(other, (int, float)):
@@ -26,7 +25,7 @@ def binary_elementwise(tensor, other, operation):
 
         left_value = tensor._get_integer_indexed(left_coord)
 
-        if isinstance(other, Tensor):
+        if isinstance(other, type(tensor)):
             right_coord = broadcast_coordinate(
                 output_coord,
                 other.shape
@@ -39,7 +38,8 @@ def binary_elementwise(tensor, other, operation):
 
         result.append(operation(left_value, right_value))
 
-    return Tensor(result, output_shape)
+    return type(tensor)(result, output_shape)
+
 
 def broadcast_shape(shape_a, shape_b):
     result = []
