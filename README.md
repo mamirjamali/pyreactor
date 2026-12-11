@@ -28,6 +28,7 @@ src/
     ├── helper/
     │   ├── iteration.py
     │   └── validation.py
+    │   └── broadcasting.py
     └── operations/
         └── arithmetic.py
 
