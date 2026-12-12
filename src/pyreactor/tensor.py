@@ -1,8 +1,13 @@
 
 from __future__ import annotations
+
+import math
+import operator
+
 from collections.abc import Iterable, MutableSequence
 from typing import Any
-from pyreactor.operations.arithmetic import binary_elementwise
+
+from pyreactor.operations.elementwise import elementwise
 from pyreactor.helper.iteration import iter_coordinates
 from pyreactor.helper.validation import (
     validate_indices,
@@ -14,7 +19,6 @@ from pyreactor.helper.validation import (
     prepare_setitem_indices,
 )
 
-import math
 
 class Tensor:
     """A strided tensor view over a flat mutable storage sequence.
@@ -659,55 +663,38 @@ class Tensor:
             return
 
         self._set_integer_indexed(indices, value)
-    def __rtruediv__(self, other):
-        return binary_elementwise(
-            self,
-            other,
-            lambda a, b: b / a
-        )
+
+    def __add__(self, other):
+        return elementwise(self, other, operator.add)
     
-    def __rmul__(self, other):
-        return self.__mul__(other)
-    
-    def __rsub__(self, other):
-        return binary_elementwise(
-            self,
-            other,
-            lambda a, b: b - a
-        )
+    def _reverse_subtract(a, b):
+        return operator.sub(b, a)
+
+
+    def _reverse_true_divide(a, b):
+        return operator.truediv(b, a)
     
     def __radd__(self, other):
         return self.__add__(other)
-    
-    def __truediv__(self, other):
-        return binary_elementwise(
-            self,
-            other,
-            lambda a, b: a / b
-        )
-    
-    def __mul__(self, other):
-        return binary_elementwise(
-            self,
-            other,
-            lambda a, b: a * b
-        )
-    
+
     def __sub__(self, other):
-        return binary_elementwise(
-            self,
-            other,
-            lambda a, b: a - b
-        )
-    
-    def __add__(self, other):
-        return binary_elementwise(
-            self,
-            other,
-            lambda a, b: a + b
-        )
+        return elementwise(self, other, operator.sub)
 
+    def __rsub__(self, other):
+        return elementwise(self, other, lambda a, b: operator.sub(b, a))
 
+    def __mul__(self, other):
+        return elementwise(self, other, operator.mul)
+
+    def __rmul__(self, other):
+        return self.__mul__(other)
+
+    def __truediv__(self, other):
+        return elementwise(self, other, operator.truediv)
+
+    def __rtruediv__(self, other):
+        return elementwise(self, other, lambda a, b: operator.truediv(b, a))
+        
 def concatenate(tensors, dim=0):
     """
     Concatenate a sequence of tensors along a specified dimension.
