@@ -5,8 +5,10 @@ from pyreactor.tensor import concatenate
 from pyreactor.tensor import stack
 from pyreactor.tensor import split
 from pyreactor.tensor import chunk
-from pyreactor.operations.arithmetic import broadcast_shape, broadcast_coordinate
-
+from pyreactor.helper.broadcasting import (
+    broadcast_shape,
+    broadcast_coordinate
+)
 from pyreactor.helper.validation import *
 
 

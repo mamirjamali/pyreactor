@@ -1,5 +1,4 @@
 
-
 def broadcast_shape(shape_a, shape_b):
     result = []
 
