@@ -666,14 +666,7 @@ class Tensor:
 
     def __add__(self, other):
         return elementwise(self, other, operator.add)
-    
-    def _reverse_subtract(a, b):
-        return operator.sub(b, a)
 
-
-    def _reverse_true_divide(a, b):
-        return operator.truediv(b, a)
-    
     def __radd__(self, other):
         return self.__add__(other)
 
@@ -694,7 +687,31 @@ class Tensor:
 
     def __rtruediv__(self, other):
         return elementwise(self, other, lambda a, b: operator.truediv(b, a))
-        
+
+    def __eq__(self, other):
+        """Compare tensor elements for equality."""
+        return elementwise(self, other, operator.eq)
+
+    def __ne__(self, other):
+        """Compare tensor elements for inequality."""
+        return elementwise(self, other, operator.ne)
+
+    def __gt__(self, other):
+        """Compare tensor elements using greater-than."""
+        return elementwise(self, other, operator.gt)
+
+    def __lt__(self, other):
+        """Compare tensor elements using less-than."""
+        return elementwise(self, other, operator.lt)
+
+    def __ge__(self, other):
+        """Compare tensor elements using greater-than-or-equal."""
+        return elementwise(self, other, operator.ge)
+
+    def __le__(self, other):
+        """Compare tensor elements using less-than-or-equal."""
+        return elementwise(self, other, operator.le)
+
 def concatenate(tensors, dim=0):
     """
     Concatenate a sequence of tensors along a specified dimension.
