@@ -14,6 +14,7 @@ from pyreactor.helper.validation import (
     validate_metadata,
     validate_shape,
     validate_strides,
+    validate_boolean_tensor,
     is_integer_indices,
     prepare_getitem_indices,
     prepare_setitem_indices,
@@ -711,6 +712,39 @@ class Tensor:
     def __le__(self, other):
         """Compare tensor elements using less-than-or-equal."""
         return elementwise(self, other, operator.le)
+
+    def __and__(self, other):
+        """Apply elementwise logical AND to Boolean tensors."""
+        validate_boolean_tensor(self)
+
+        if isinstance(other, type(self)):
+            validate_boolean_tensor(other)
+        elif not isinstance(other, bool):
+            raise TypeError("Logical operations require Boolean tensors.")
+
+        return elementwise(self, other, operator.and_)
+
+    def __rand__(self, other):
+        return self.__and__(other)
+
+    def __or__(self, other):
+        """Apply elementwise logical OR to Boolean tensors."""
+        validate_boolean_tensor(self)
+
+        if isinstance(other, type(self)):
+            validate_boolean_tensor(other)
+        elif not isinstance(other, bool):
+            raise TypeError("Logical operations require Boolean tensors.")
+
+        return elementwise(self, other, operator.or_)
+
+    def __ror__(self, other):
+        return self.__or__(other)
+
+    def __invert__(self):
+        """Apply elementwise logical NOT to a Boolean tensor."""
+        validate_boolean_tensor(self)
+        return elementwise(self, False, lambda value, _: operator.not_(value))
 
 def concatenate(tensors, dim=0):
     """
