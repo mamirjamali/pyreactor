@@ -2,6 +2,8 @@
 from collections.abc import Iterable, Sequence
 from typing import TypeGuard
 
+from pyreactor.helper.iteration import iter_coordinates
+
 
 def validate_shape(shape: Iterable[int]) -> tuple[int, ...]:
     """Convert a shape to a tuple and validate its dimensions."""
@@ -295,3 +297,15 @@ def prepare_setitem_indices(
     indices = expand_missing_dimensions(indices, ndim)
 
     return indices
+
+
+def validate_boolean_tensor(tensor):
+    """Ensure that all visible tensor elements are Boolean."""
+
+    for coord in iter_coordinates(tensor.shape):
+        value = tensor._get_integer_indexed(coord)
+
+        if not isinstance(value, bool):
+            raise TypeError(
+                "Logical operations require Boolean tensors."
+            )
