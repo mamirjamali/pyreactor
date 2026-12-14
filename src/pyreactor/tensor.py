@@ -749,6 +749,12 @@ class Tensor:
 
         return unary_elementwise(self, operator.not_)
 
+    def __abs__(self):
+        return unary_elementwise(self, abs)
+
+    def __neg__(self):
+        return unary_elementwise(self, operator.neg)
+
 def concatenate(tensors, dim=0):
     """
     Concatenate a sequence of tensors along a specified dimension.
