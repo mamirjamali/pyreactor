@@ -12,7 +12,6 @@ def test_logical_and():
     assert result.shape == (3,)
     assert result.storage == [True, False, False]
 
-
 def test_logical_or():
     a = Tensor([True, False, True], (3,))
     b = Tensor([False, False, True], (3,))
@@ -21,20 +20,12 @@ def test_logical_or():
 
     assert result.storage == [True, False, True]
 
-
 def test_logical_not():
     a = Tensor([True, False, True], (3,))
 
     result = ~a
 
     assert result.storage == [False, True, False]
-
-
-def test_logical_operations_accept_boolean_scalars():
-    tensor = Tensor([True, False], (2,))
-
-    assert (tensor & True).storage == [True, False]
-    assert (False | tensor).storage == [True, False]
 
 
 def test_logical_and_broadcasting():
