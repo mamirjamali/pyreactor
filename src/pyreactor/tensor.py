@@ -8,6 +8,7 @@ from collections.abc import Iterable, MutableSequence
 from typing import Any
 
 from pyreactor.operations.elementwise import elementwise
+from pyreactor.operations.unary_elementwise import unary_elementwise
 from pyreactor.helper.iteration import iter_coordinates
 from pyreactor.helper.validation import (
     validate_indices,
@@ -742,9 +743,11 @@ class Tensor:
         return self.__or__(other)
 
     def __invert__(self):
-        """Apply elementwise logical NOT to a Boolean tensor."""
+        """Perform element-wise logical NOT."""
+
         validate_boolean_tensor(self)
-        return elementwise(self, False, lambda value, _: operator.not_(value))
+
+        return unary_elementwise(self, operator.not_)
 
 def concatenate(tensors, dim=0):
     """
