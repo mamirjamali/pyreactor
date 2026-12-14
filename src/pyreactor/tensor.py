@@ -690,6 +690,16 @@ class Tensor:
     def __rtruediv__(self, other):
         return elementwise(self, other, lambda a, b: operator.truediv(b, a))
 
+    def __pow__(self, other):
+        return elementwise(self, other, operator.pow)
+
+    def __rpow__(self, other):
+        return elementwise(
+            self,
+            other,
+            lambda exponent, base: operator.pow(base, exponent)
+        )
+
     def __eq__(self, other):
         """Compare tensor elements for equality."""
         return elementwise(self, other, operator.eq)

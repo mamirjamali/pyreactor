@@ -31,3 +31,8 @@ def cos(tensor):
 def tan(tensor):
     """Calculate the tangent of each tensor element (in radians)."""
     return unary_elementwise(tensor, python_math.tan)
+
+
+def pow(tensor, exponent):
+    """Calculate the element-wise power of a tensor."""
+    return tensor ** exponent

@@ -5,6 +5,7 @@ from pyreactor.math.functions import (
     sin,
     cos,
     tan,
+    pow,
 )
 
 __all__ = [
@@ -14,4 +15,5 @@ __all__ = [
     "sin",
     "cos",
     "tan",
+    "pow",
 ]
