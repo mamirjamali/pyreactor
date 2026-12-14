@@ -123,10 +123,69 @@ def test_tan():
     assert tensor_values(result) == pytest.approx([0.0, 1.0])
 
 
-@pytest.mark.skip(reason="Tensor power operation is not implemented yet")
 def test_trigonometric_identity():
     tensor = Tensor([0, 0.5, 1.0, 2.0], (4,))
 
     result = sin(tensor) ** 2 + cos(tensor) ** 2
 
-    assert result.to_list() == pytest.approx([1.0] * 4)
+    assert tensor_values(result) == pytest.approx([1.0] * 4)
+
+
+def test_math_functions_with_scalar_tensor():
+    tensor = Tensor([4], ())
+
+    assert tensor_values(sqrt(tensor)) == pytest.approx([2])
+    assert tensor_values(exp(tensor)) == pytest.approx([math.exp(4)])
+    assert tensor_values(log(tensor)) == pytest.approx([math.log(4)])
+
+
+def test_math_functions_with_empty_tensor():
+    tensor = Tensor([], (0,))
+
+    assert tensor_values(sqrt(tensor)) == []
+    assert tensor_values(exp(tensor)) == []
+    assert tensor_values(log(tensor)) == []
+    assert tensor_values(sin(tensor)) == []
+    assert tensor_values(cos(tensor)) == []
+    assert tensor_values(tan(tensor)) == []
+
+
+@pytest.mark.parametrize(
+    "operation, reference",
+    [
+        (sqrt, math.sqrt),
+        (exp, math.exp),
+        (log, math.log),
+        (sin, math.sin),
+        (cos, math.cos),
+        (tan, math.tan),
+    ],
+)
+def test_math_functions_support_non_contiguous_views(operation, reference):
+    tensor = Tensor([1.0, 2.0, 3.0, 4.0], (4,))
+    view = tensor[::2]
+
+    result = operation(view)
+
+    expected = [reference(1.0), reference(3.0)]
+
+    assert result.shape == (2,)
+    assert tensor_values(result) == pytest.approx(expected)
+
+
+def test_exp_overflow_raises_overflow_error():
+    tensor = Tensor([1000.0], (1,))
+
+    with pytest.raises(OverflowError):
+        exp(tensor)
+
+
+def test_exp_overflow_does_not_modify_input():
+    tensor = Tensor([1.0, 1000.0], (2,))
+
+    original = tensor_values(tensor)
+
+    with pytest.raises(OverflowError):
+        exp(tensor)
+
+    assert tensor_values(tensor) == original
