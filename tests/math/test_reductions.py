@@ -58,3 +58,27 @@ def test_sum_does_not_modify_input():
 
     assert tensor.storage == original_storage
     assert result.storage is not tensor.storage
+
+
+def test_sum_along_axis_0():
+    tensor = Tensor(
+        [1, 2, 3, 4, 5, 6],
+        (2, 3)
+    )
+
+    result = tensor_sum(tensor, axis=0)
+
+    assert result.shape == (3,)
+    assert tensor_values(result) == [5, 7, 9]
+
+
+def test_sum_along_axis_1():
+    tensor = Tensor(
+        [1, 2, 3, 4, 5, 6],
+        (2, 3)
+    )
+
+    result = tensor_sum(tensor, axis=1)
+
+    assert result.shape == (2,)
+    assert tensor_values(result) == [6, 15]
