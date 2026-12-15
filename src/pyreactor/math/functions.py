@@ -1,6 +1,8 @@
 import math as python_math
 
 from pyreactor.operations.unary_elementwise import unary_elementwise
+from pyreactor.helper.iteration import iter_coordinates
+from pyreactor.tensor import Tensor
 
 
 def sqrt(tensor):
@@ -36,3 +38,13 @@ def tan(tensor):
 def pow(tensor, exponent):
     """Calculate the element-wise power of a tensor."""
     return tensor ** exponent
+
+
+def sum(tensor):
+    total = 0
+
+    for coord in iter_coordinates(tensor.shape):
+        value = tensor._get_integer_indexed(coord)
+        total += value
+
+    return Tensor([total], ())
