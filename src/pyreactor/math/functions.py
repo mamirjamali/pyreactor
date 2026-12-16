@@ -40,14 +40,17 @@ def pow(tensor, exponent):
     return tensor ** exponent
 
 
-
-def sum(tensor, axis=None):
+def sum(tensor, axis=None, keepdims=False):
     # Sum all elements.
     if axis is None:
         total = 0
 
         for coord in iter_coordinates(tensor.shape):
             total += tensor._get_integer_indexed(coord)
+
+        if keepdims:
+            output_shape = (1,) * len(tensor.shape)
+            return Tensor([total], output_shape)
 
         return Tensor([total], ())
 
@@ -62,9 +65,17 @@ def sum(tensor, axis=None):
         raise ValueError("axis out of range")
 
     # Calculate output shape.
-    output_shape = (
-        tensor.shape[:axis] + tensor.shape[axis + 1:]
-    )
+    if keepdims:
+        output_shape = (
+            tensor.shape[:axis]
+            + (1,)
+            + tensor.shape[axis + 1:]
+        )
+    else:
+        output_shape = (
+            tensor.shape[:axis]
+            + tensor.shape[axis + 1:]
+        )
 
     result = []
 
@@ -74,11 +85,19 @@ def sum(tensor, axis=None):
 
         # Iterate over the reduced dimension.
         for axis_index in range(tensor.shape[axis]):
-            input_coord = (
-                output_coord[:axis]
-                + (axis_index,)
-                + output_coord[axis:]
-            )
+
+            if keepdims:
+                input_coord = (
+                    output_coord[:axis]
+                    + (axis_index,)
+                    + output_coord[axis + 1:]
+                )
+            else:
+                input_coord = (
+                    output_coord[:axis]
+                    + (axis_index,)
+                    + output_coord[axis:]
+                )
 
             total += tensor._get_integer_indexed(input_coord)
 

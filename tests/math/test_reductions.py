@@ -226,3 +226,61 @@ def test_sum_axis_result_has_independent_storage():
     result = tensor_sum(tensor, axis=0)
 
     assert result.storage is not tensor.storage
+
+
+# --------------------------------------------------
+# Keepdims
+# --------------------------------------------------
+
+def test_sum_keepdims_axis_0():
+    tensor = Tensor([1, 2, 3, 4, 5, 6], (2, 3))
+
+    result = tensor_sum(tensor, axis=0, keepdims=True)
+
+    assert result.shape == (1, 3)
+    assert tensor_values(result) == [5, 7, 9]
+
+
+def test_sum_keepdims_axis_1():
+    tensor = Tensor([1, 2, 3, 4, 5, 6], (2, 3))
+
+    result = tensor_sum(tensor, axis=1, keepdims=True)
+
+    assert result.shape == (2, 1)
+    assert tensor_values(result) == [6, 15]
+
+
+def test_sum_keepdims_negative_axis():
+    tensor = Tensor([1, 2, 3, 4, 5, 6], (2, 3))
+
+    result = tensor_sum(tensor, axis=-1, keepdims=True)
+
+    assert result.shape == (2, 1)
+    assert tensor_values(result) == [6, 15]
+
+
+def test_sum_keepdims_3d_tensor():
+    tensor = Tensor(list(range(1, 13)), (2, 2, 3))
+
+    result = tensor_sum(tensor, axis=1, keepdims=True)
+
+    assert result.shape == (2, 1, 3)
+    assert tensor_values(result) == [5, 7, 9, 17, 19, 21]
+
+
+def test_sum_keepdims_all_elements():
+    tensor = Tensor([1, 2, 3, 4, 5, 6], (2, 3))
+
+    result = tensor_sum(tensor, keepdims=True)
+
+    assert result.shape == (1, 1)
+    assert tensor_values(result) == [21]
+
+
+def test_sum_keepdims_false_preserves_existing_behavior():
+    tensor = Tensor([1, 2, 3, 4, 5, 6], (2, 3))
+
+    result = tensor_sum(tensor, axis=1, keepdims=False)
+
+    assert result.shape == (2,)
+    assert tensor_values(result) == [6, 15]
