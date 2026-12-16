@@ -1,4 +1,6 @@
 
+import pytest
+
 from pyreactor.tensor import Tensor
 from pyreactor.math import sum as tensor_sum
 
@@ -82,3 +84,145 @@ def test_sum_along_axis_1():
 
     assert result.shape == (2,)
     assert tensor_values(result) == [6, 15]
+
+
+# --------------------------------------------------
+# Negative axis
+# --------------------------------------------------
+
+def test_sum_with_negative_axis_minus_1():
+    tensor = Tensor([1, 2, 3, 4, 5, 6], (2, 3))
+
+    result = tensor_sum(tensor, axis=-1)
+
+    assert result.shape == (2,)
+    assert tensor_values(result) == [6, 15]
+
+
+def test_sum_with_negative_axis_minus_2():
+    tensor = Tensor([1, 2, 3, 4, 5, 6], (2, 3))
+
+    result = tensor_sum(tensor, axis=-2)
+
+    assert result.shape == (3,)
+    assert tensor_values(result) == [5, 7, 9]
+
+
+# --------------------------------------------------
+# Invalid axis
+# --------------------------------------------------
+
+def test_sum_axis_out_of_range():
+    tensor = Tensor([1, 2, 3, 4, 5, 6], (2, 3))
+
+    with pytest.raises(ValueError):
+        tensor_sum(tensor, axis=2)
+
+
+def test_sum_axis_too_negative():
+    tensor = Tensor([1, 2, 3, 4, 5, 6], (2, 3))
+
+    with pytest.raises(ValueError):
+        tensor_sum(tensor, axis=-3)
+
+
+# --------------------------------------------------
+# 3D Tensor
+# --------------------------------------------------
+
+def test_sum_3d_axis_0():
+    tensor = Tensor(list(range(1, 13)), (2, 2, 3))
+
+    result = tensor_sum(tensor, axis=0)
+
+    assert result.shape == (2, 3)
+    assert tensor_values(result) == [8, 10, 12, 14, 16, 18]
+
+
+def test_sum_3d_axis_1():
+    tensor = Tensor(list(range(1, 13)), (2, 2, 3))
+
+    result = tensor_sum(tensor, axis=1)
+
+    assert result.shape == (2, 3)
+    assert tensor_values(result) == [5, 7, 9, 17, 19, 21]
+
+
+def test_sum_3d_axis_2():
+    tensor = Tensor(list(range(1, 13)), (2, 2, 3))
+
+    result = tensor_sum(tensor, axis=2)
+
+    assert result.shape == (2, 2)
+    assert tensor_values(result) == [6, 15, 24, 33]
+
+
+# --------------------------------------------------
+# Non-contiguous view with axis
+# --------------------------------------------------
+
+def test_sum_non_contiguous_view_along_axis():
+    tensor = Tensor(list(range(1, 13)), (3, 4))
+    view = tensor[:, ::2]
+
+    result = tensor_sum(view, axis=0)
+
+    assert result.shape == (2,)
+    assert tensor_values(result) == [15, 21]
+
+
+def test_sum_non_contiguous_view_along_last_axis():
+    tensor = Tensor(list(range(1, 13)), (3, 4))
+    view = tensor[:, ::2]
+
+    result = tensor_sum(view, axis=1)
+
+    assert result.shape == (3,)
+    assert tensor_values(result) == [4, 12, 20]
+
+
+# --------------------------------------------------
+# Empty dimensions
+# --------------------------------------------------
+
+def test_sum_empty_reduced_dimension():
+    tensor = Tensor([], (2, 0, 3))
+
+    result = tensor_sum(tensor, axis=1)
+
+    assert result.shape == (2, 3)
+    assert tensor_values(result) == [0, 0, 0, 0, 0, 0]
+
+
+def test_sum_empty_output_dimension():
+    tensor = Tensor([], (2, 0, 3))
+
+    result = tensor_sum(tensor, axis=0)
+
+    assert result.shape == (0, 3)
+    assert tensor_values(result) == []
+
+
+# --------------------------------------------------
+# Single-element dimension
+# --------------------------------------------------
+
+def test_sum_single_element_reduced_dimension():
+    tensor = Tensor([1, 2, 3], (1, 3))
+
+    result = tensor_sum(tensor, axis=0)
+
+    assert result.shape == (3,)
+    assert tensor_values(result) == [1, 2, 3]
+
+
+# --------------------------------------------------
+# Output storage independence
+# --------------------------------------------------
+
+def test_sum_axis_result_has_independent_storage():
+    tensor = Tensor([1, 2, 3, 4, 5, 6], (2, 3))
+
+    result = tensor_sum(tensor, axis=0)
+
+    assert result.storage is not tensor.storage
