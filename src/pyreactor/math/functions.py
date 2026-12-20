@@ -1,9 +1,10 @@
 import math as python_math
+import operator
 
 from pyreactor.tensor import Tensor
 from pyreactor.operations.unary_elementwise import unary_elementwise
 from pyreactor.helper.iteration import iter_coordinates
-from pyreactor.helper.reduction import iter_reduction_coordinates
+from pyreactor.helper.reduction import iter_reduction_coordinates, reduce_tensor, _NO_INITIAL
 
 
 def sqrt(tensor):
@@ -42,87 +43,63 @@ def pow(tensor, exponent):
 
 
 def sum(tensor, axis=None, keepdims=False):
-    if axis is None:
-        total = 0
-
-        for coord in iter_coordinates(tensor.shape):
-            total += tensor._get_integer_indexed(coord)
-
-        output_shape = (
-            (1,) * len(tensor.shape) if keepdims else ()
-        )
-
-        return Tensor([total], output_shape)
-
-    ndim = len(tensor.shape)
-
-    if axis < 0:
-        axis += ndim
-
-    if axis < 0 or axis >= ndim:
-        raise ValueError("axis out of range")
-
-    output_shape = (
-        tensor.shape[:axis] + (1,) + tensor.shape[axis + 1:]
-        if keepdims
-        else tensor.shape[:axis] + tensor.shape[axis + 1:]
+    return reduce_tensor(
+        tensor,
+        operation=operator.add,
+        initial=0,
+        axis=axis,
+        keepdims=keepdims,
     )
 
-    result = []
 
-    for output_coord, input_coords in iter_reduction_coordinates(
-        tensor.shape, axis, keepdims
-    ):
-        total = 0
+def prod(tensor, axis=None, keepdims=False):
+    return reduce_tensor(
+        tensor,
+        operation=operator.mul,
+        initial=1,
+        axis=axis,
+        keepdims=keepdims,
+    )
 
-        for input_coord in input_coords:
-            total += tensor._get_integer_indexed(input_coord)
+def min(tensor, axis=None, keepdims=False):
+    return reduce_tensor(
+        tensor,
+        operation=lambda a, b: a if a < b else b,
+        initial=_NO_INITIAL,
+        axis=axis,
+        keepdims=keepdims,
+    )
 
-        result.append(total)
-
-    return Tensor(result, output_shape)
-
+def max(tensor, axis=None, keepdims=False):
+    return reduce_tensor(
+        tensor,
+        operation=lambda a, b: a if a > b else b,
+        initial=_NO_INITIAL,
+        axis=axis,
+        keepdims=keepdims,
+    )
 
 def mean(tensor, axis=None, keepdims=False):
-    # Mean of all elements.
     if axis is None:
         count = python_math.prod(tensor.shape)
+    else:
+        ndim = len(tensor.shape)
 
-        if count == 0:
-            raise ValueError("mean of empty tensor is undefined")
+        if axis < 0:
+            axis += ndim
 
-        total = sum(tensor)
+        if axis < 0 or axis >= ndim:
+            raise ValueError("axis out of range")
 
-        if keepdims:
-            output_shape = (1,) * len(tensor.shape)
-        else:
-            output_shape = ()
-
-        return Tensor(
-            [total.storage[0] / count],
-            output_shape
-        )
-
-    ndim = len(tensor.shape)
-
-    # Normalize negative axis.
-    if axis < 0:
-        axis += ndim
-
-    # Validate axis.
-    if axis < 0 or axis >= ndim:
-        raise ValueError("axis out of range")
-
-    count = tensor.shape[axis]
+        count = tensor.shape[axis]
 
     if count == 0:
         raise ValueError("mean of empty tensor is undefined")
 
-    # Reuse sum reduction.
     total = sum(
         tensor,
         axis=axis,
-        keepdims=keepdims
+        keepdims=keepdims,
     )
 
     result = [
@@ -131,165 +108,3 @@ def mean(tensor, axis=None, keepdims=False):
     ]
 
     return Tensor(result, total.shape)
-
-
-def prod(tensor, axis=None, keepdims=False):
-    if axis is None:
-        total = 1
-
-        for coord in iter_coordinates(tensor.shape):
-            total *= tensor._get_integer_indexed(coord)
-
-        output_shape = (
-            (1,) * len(tensor.shape) if keepdims else ()
-        )
-
-        return Tensor([total], output_shape)
-
-    ndim = len(tensor.shape)
-
-    if axis < 0:
-        axis += ndim
-
-    if axis < 0 or axis >= ndim:
-        raise ValueError("axis out of range")
-
-    output_shape = (
-        tensor.shape[:axis] + (1,) + tensor.shape[axis + 1:]
-        if keepdims
-        else tensor.shape[:axis] + tensor.shape[axis + 1:]
-    )
-
-    result = []
-
-    for output_coord, input_coords in iter_reduction_coordinates(
-        tensor.shape, axis, keepdims
-    ):
-        total = 1
-
-        for input_coord in input_coords:
-            total *= tensor._get_integer_indexed(input_coord)
-
-        result.append(total)
-
-    return Tensor(result, output_shape)
-
-
-def min(tensor, axis=None, keepdims=False):
-    if axis is None:
-        if python_math.prod(tensor.shape) == 0:
-            raise ValueError("min of empty tensor is undefined")
-
-        coords = iter_coordinates(tensor.shape)
-        first_coord = next(coords)
-
-        minimum = tensor._get_integer_indexed(first_coord)
-
-        for coord in coords:
-            value = tensor._get_integer_indexed(coord)
-
-            if value < minimum:
-                minimum = value
-
-        output_shape = (
-            (1,) * len(tensor.shape) if keepdims else ()
-        )
-
-        return Tensor([minimum], output_shape)
-
-    ndim = len(tensor.shape)
-
-    if axis < 0:
-        axis += ndim
-
-    if axis < 0 or axis >= ndim:
-        raise ValueError("axis out of range")
-
-    if tensor.shape[axis] == 0:
-        raise ValueError("min of empty tensor is undefined")
-
-    output_shape = (
-        tensor.shape[:axis] + (1,) + tensor.shape[axis + 1:]
-        if keepdims
-        else tensor.shape[:axis] + tensor.shape[axis + 1:]
-    )
-
-    result = []
-
-    for output_coord, input_coords in iter_reduction_coordinates(
-        tensor.shape, axis, keepdims
-    ):
-        coords = iter(input_coords)
-
-        first_coord = next(coords)
-        minimum = tensor._get_integer_indexed(first_coord)
-
-        for input_coord in coords:
-            value = tensor._get_integer_indexed(input_coord)
-
-            if value < minimum:
-                minimum = value
-
-        result.append(minimum)
-
-    return Tensor(result, output_shape)
-
-
-def max(tensor, axis=None, keepdims=False):
-    if axis is None:
-        if python_math.prod(tensor.shape) == 0:
-            raise ValueError("max of empty tensor is undefined")
-
-        coords = iter_coordinates(tensor.shape)
-        first_coord = next(coords)
-
-        maximum = tensor._get_integer_indexed(first_coord)
-
-        for coord in coords:
-            value = tensor._get_integer_indexed(coord)
-
-            if value > maximum:
-                maximum = value
-
-        output_shape = (
-            (1,) * len(tensor.shape) if keepdims else ()
-        )
-
-        return Tensor([maximum], output_shape)
-
-    ndim = len(tensor.shape)
-
-    if axis < 0:
-        axis += ndim
-
-    if axis < 0 or axis >= ndim:
-        raise ValueError("axis out of range")
-
-    if tensor.shape[axis] == 0:
-        raise ValueError("max of empty tensor is undefined")
-
-    output_shape = (
-        tensor.shape[:axis] + (1,) + tensor.shape[axis + 1:]
-        if keepdims
-        else tensor.shape[:axis] + tensor.shape[axis + 1:]
-    )
-
-    result = []
-
-    for output_coord, input_coords in iter_reduction_coordinates(
-        tensor.shape, axis, keepdims
-    ):
-        coords = iter(input_coords)
-
-        first_coord = next(coords)
-        maximum = tensor._get_integer_indexed(first_coord)
-
-        for input_coord in coords:
-            value = tensor._get_integer_indexed(input_coord)
-
-            if value > maximum:
-                maximum = value
-
-        result.append(maximum)
-
-    return Tensor(result, output_shape)

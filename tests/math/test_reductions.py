@@ -1,5 +1,7 @@
 
 import pytest
+import operator
+
 
 from pyreactor.tensor import Tensor
 from pyreactor.math import (
@@ -10,7 +12,7 @@ from pyreactor.math import (
     max as tensor_max,
 )
 from pyreactor.helper.iteration import iter_coordinates
-from pyreactor.helper.reduction import iter_reduction_coordinates
+from pyreactor.helper.reduction import iter_reduction_coordinates, reduce_tensor, _NO_INITIAL
 
 
 def tensor_values(tensor):
@@ -905,3 +907,45 @@ def test_iter_reduction_coordinates_axis_0():
         ((1,), [(0, 1), (1, 1)]),
         ((2,), [(0, 2), (1, 2)]),
     ]
+
+
+def test_reduce_tensor_sum():
+    tensor = Tensor([1, 2, 3, 4, 5, 6], (2, 3))
+
+    result = reduce_tensor(
+        tensor,
+        operation=operator.add,
+        initial=0,
+        axis=1,
+    )
+
+    assert result.shape == (2,)
+    assert result.storage == [6, 15]
+
+
+def test_reduce_tensor_product():
+    tensor = Tensor([1, 2, 3, 4, 5, 6], (2, 3))
+
+    result = reduce_tensor(
+        tensor,
+        operation=operator.mul,
+        initial=1,
+        axis=1,
+    )
+
+    assert result.shape == (2,)
+    assert result.storage == [6, 120]
+
+
+def test_reduce_tensor_minimum():
+    tensor = Tensor([-8, -3, -9, 2, 5, 6], (2, 3))
+
+    result = reduce_tensor(
+        tensor,
+        operation=lambda a, b: a if a < b else b,
+        initial=_NO_INITIAL,
+        axis=1,
+    )
+
+    assert result.shape == (2,)
+    assert result.storage == [-9, 2]
