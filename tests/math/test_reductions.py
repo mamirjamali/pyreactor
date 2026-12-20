@@ -10,6 +10,7 @@ from pyreactor.math import (
     max as tensor_max,
 )
 from pyreactor.helper.iteration import iter_coordinates
+from pyreactor.helper.reduction import iter_reduction_coordinates
 
 
 def tensor_values(tensor):
@@ -858,3 +859,49 @@ def test_max_empty_reduced_dimension_raises_error():
 
     with pytest.raises(ValueError):
         tensor_max(tensor, axis=1)
+
+
+def test_iter_reduction_coordinates_axis_1():
+    result = list(
+        iter_reduction_coordinates(
+            shape=(2, 3),
+            axis=1,
+            keepdims=False,
+        )
+    )
+
+    assert result == [
+        ((0,), [(0, 0), (0, 1), (0, 2)]),
+        ((1,), [(1, 0), (1, 1), (1, 2)]),
+    ]
+
+
+def test_iter_reduction_coordinates_keepdims():
+    result = list(
+        iter_reduction_coordinates(
+            shape=(2, 3),
+            axis=1,
+            keepdims=True,
+        )
+    )
+
+    assert result == [
+        ((0, 0), [(0, 0), (0, 1), (0, 2)]),
+        ((1, 0), [(1, 0), (1, 1), (1, 2)]),
+    ]
+
+
+def test_iter_reduction_coordinates_axis_0():
+    result = list(
+        iter_reduction_coordinates(
+            shape=(2, 3),
+            axis=0,
+            keepdims=False,
+        )
+    )
+
+    assert result == [
+        ((0,), [(0, 0), (1, 0)]),
+        ((1,), [(0, 1), (1, 1)]),
+        ((2,), [(0, 2), (1, 2)]),
+    ]
