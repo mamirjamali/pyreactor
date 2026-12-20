@@ -156,7 +156,6 @@ def mean(tensor, axis=None, keepdims=False):
     return Tensor(result, total.shape)
 
 
-
 def prod(tensor, axis=None, keepdims=False):
     # Product of all elements.
     if axis is None:
@@ -221,7 +220,6 @@ def prod(tensor, axis=None, keepdims=False):
         result.append(total)
 
     return Tensor(result, output_shape)
-
 
 
 def min(tensor, axis=None, keepdims=False):
@@ -315,5 +313,86 @@ def min(tensor, axis=None, keepdims=False):
                 minimum = value
 
         result.append(minimum)
+
+    return Tensor(result, output_shape)
+
+
+def max(tensor, axis=None, keepdims=False):
+    if axis is None:
+        if python_math.prod(tensor.shape) == 0:
+            raise ValueError("max of empty tensor is undefined")
+
+        first_coord = next(iter_coordinates(tensor.shape))
+        maximum = tensor._get_integer_indexed(first_coord)
+
+        for coord in iter_coordinates(tensor.shape):
+            value = tensor._get_integer_indexed(coord)
+
+            if value > maximum:
+                maximum = value
+
+        if keepdims:
+            output_shape = (1,) * len(tensor.shape)
+        else:
+            output_shape = ()
+
+        return Tensor([maximum], output_shape)
+
+    ndim = len(tensor.shape)
+
+    if axis < 0:
+        axis += ndim
+
+    if axis < 0 or axis >= ndim:
+        raise ValueError("axis out of range")
+
+    if tensor.shape[axis] == 0:
+        raise ValueError("max of empty tensor is undefined")
+
+    if keepdims:
+        output_shape = (
+            tensor.shape[:axis] + (1,) + tensor.shape[axis + 1:]
+        )
+    else:
+        output_shape = (
+            tensor.shape[:axis] + tensor.shape[axis + 1:]
+        )
+
+    result = []
+
+    for output_coord in iter_coordinates(output_shape):
+
+        if keepdims:
+            first_coord = (
+                output_coord[:axis] + (0,) + output_coord[axis + 1:]
+            )
+        else:
+            first_coord = (
+                output_coord[:axis] + (0,) + output_coord[axis:]
+            )
+
+        maximum = tensor._get_integer_indexed(first_coord)
+
+        for axis_index in range(1, tensor.shape[axis]):
+
+            if keepdims:
+                input_coord = (
+                    output_coord[:axis]
+                    + (axis_index,)
+                    + output_coord[axis + 1:]
+                )
+            else:
+                input_coord = (
+                    output_coord[:axis]
+                    + (axis_index,)
+                    + output_coord[axis:]
+                )
+
+            value = tensor._get_integer_indexed(input_coord)
+
+            if value > maximum:
+                maximum = value
+
+        result.append(maximum)
 
     return Tensor(result, output_shape)

@@ -7,6 +7,7 @@ from pyreactor.math import (
     mean as tensor_mean,
     prod as tensor_prod,
     min as tensor_min,
+    max as tensor_max,
 )
 from pyreactor.helper.iteration import iter_coordinates
 
@@ -719,3 +720,141 @@ def test_min_empty_reduced_dimension_raises_error():
 
     with pytest.raises(ValueError):
         tensor_min(tensor, axis=1)
+
+# --------------------------------------------------
+# Maximum - Basic
+# --------------------------------------------------
+
+def test_max_all_elements():
+    tensor = Tensor([8, 3, 9, 2, 5], (5,))
+
+    result = tensor_max(tensor)
+
+    assert result.shape == ()
+    assert tensor_values(result) == [9]
+
+
+def test_max_scalar_tensor():
+    tensor = Tensor([7], ())
+
+    result = tensor_max(tensor)
+
+    assert result.shape == ()
+    assert tensor_values(result) == [7]
+
+
+def test_max_does_not_modify_input():
+    tensor = Tensor([8, 3, 9, 2, 5], (5,))
+    original_storage = tensor.storage.copy()
+
+    result = tensor_max(tensor)
+
+    assert tensor.storage == original_storage
+    assert result.storage is not tensor.storage
+
+
+# --------------------------------------------------
+# Maximum - Axis
+# --------------------------------------------------
+
+def test_max_along_axis_0():
+    tensor = Tensor([8, 3, 9, 2, 5, 6], (2, 3))
+
+    result = tensor_max(tensor, axis=0)
+
+    assert result.shape == (3,)
+    assert tensor_values(result) == [8, 5, 9]
+
+
+def test_max_along_axis_1():
+    tensor = Tensor([8, 3, 9, 2, 5, 6], (2, 3))
+
+    result = tensor_max(tensor, axis=1)
+
+    assert result.shape == (2,)
+    assert tensor_values(result) == [9, 6]
+
+
+def test_max_with_negative_axis():
+    tensor = Tensor([8, 3, 9, 2, 5, 6], (2, 3))
+
+    result = tensor_max(tensor, axis=-1)
+
+    assert result.shape == (2,)
+    assert tensor_values(result) == [9, 6]
+
+
+# --------------------------------------------------
+# Maximum - Keepdims
+# --------------------------------------------------
+
+def test_max_keepdims_axis_0():
+    tensor = Tensor([8, 3, 9, 2, 5, 6], (2, 3))
+
+    result = tensor_max(tensor, axis=0, keepdims=True)
+
+    assert result.shape == (1, 3)
+    assert tensor_values(result) == [8, 5, 9]
+
+
+def test_max_keepdims_axis_1():
+    tensor = Tensor([8, 3, 9, 2, 5, 6], (2, 3))
+
+    result = tensor_max(tensor, axis=1, keepdims=True)
+
+    assert result.shape == (2, 1)
+    assert tensor_values(result) == [9, 6]
+
+
+def test_max_keepdims_all_elements():
+    tensor = Tensor([8, 3, 9, 2, 5, 6], (2, 3))
+
+    result = tensor_max(tensor, keepdims=True)
+
+    assert result.shape == (1, 1)
+    assert tensor_values(result) == [9]
+
+
+# --------------------------------------------------
+# Maximum - Higher Dimensions
+# --------------------------------------------------
+
+def test_max_3d_axis_1():
+    tensor = Tensor(list(range(1, 9)), (2, 2, 2))
+
+    result = tensor_max(tensor, axis=1)
+
+    assert result.shape == (2, 2)
+    assert tensor_values(result) == [3, 4, 7, 8]
+
+
+# --------------------------------------------------
+# Maximum - Non-contiguous Views
+# --------------------------------------------------
+
+def test_max_non_contiguous_view():
+    tensor = Tensor([8, 3, 9, 2, 5, 6], (2, 3))
+    view = tensor[:, ::2]
+
+    result = tensor_max(view, axis=1)
+
+    assert result.shape == (2,)
+    assert tensor_values(result) == [9, 6]
+
+
+# --------------------------------------------------
+# Maximum - Empty Dimensions
+# --------------------------------------------------
+
+def test_max_empty_tensor_raises_error():
+    tensor = Tensor([], (0,))
+
+    with pytest.raises(ValueError):
+        tensor_max(tensor)
+
+
+def test_max_empty_reduced_dimension_raises_error():
+    tensor = Tensor([], (2, 0, 3))
+
+    with pytest.raises(ValueError):
+        tensor_max(tensor, axis=1)

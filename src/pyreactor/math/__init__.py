@@ -10,6 +10,7 @@ from pyreactor.math.functions import (
     mean,
     prod,
     min,
+    max,
 )
 
 __all__ = [
@@ -24,4 +25,5 @@ __all__ = [
     "mean",
     "prod",
     "min",
+    "max",
 ]
