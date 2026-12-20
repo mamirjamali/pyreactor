@@ -154,3 +154,70 @@ def mean(tensor, axis=None, keepdims=False):
     ]
 
     return Tensor(result, total.shape)
+
+
+
+def prod(tensor, axis=None, keepdims=False):
+    # Product of all elements.
+    if axis is None:
+        total = 1
+
+        for coord in iter_coordinates(tensor.shape):
+            total *= tensor._get_integer_indexed(coord)
+
+        if keepdims:
+            output_shape = (1,) * len(tensor.shape)
+        else:
+            output_shape = ()
+
+        return Tensor([total], output_shape)
+
+    ndim = len(tensor.shape)
+
+    # Normalize negative axis.
+    if axis < 0:
+        axis += ndim
+
+    # Validate axis.
+    if axis < 0 or axis >= ndim:
+        raise ValueError("axis out of range")
+
+    # Calculate output shape.
+    if keepdims:
+        output_shape = (
+            tensor.shape[:axis]
+            + (1,)
+            + tensor.shape[axis + 1:]
+        )
+    else:
+        output_shape = (
+            tensor.shape[:axis]
+            + tensor.shape[axis + 1:]
+        )
+
+    result = []
+
+    # Iterate over output coordinates.
+    for output_coord in iter_coordinates(output_shape):
+        total = 1
+
+        # Iterate over the reduced dimension.
+        for axis_index in range(tensor.shape[axis]):
+            if keepdims:
+                input_coord = (
+                    output_coord[:axis]
+                    + (axis_index,)
+                    + output_coord[axis + 1:]
+                )
+            else:
+                input_coord = (
+                    output_coord[:axis]
+                    + (axis_index,)
+                    + output_coord[axis:]
+                )
+
+            total *= tensor._get_integer_indexed(input_coord)
+
+        result.append(total)
+
+    return Tensor(result, output_shape)

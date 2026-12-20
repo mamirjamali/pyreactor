@@ -8,6 +8,7 @@ from pyreactor.math.functions import (
     pow,
     sum,
     mean,
+    prod,
 )
 
 __all__ = [
@@ -20,4 +21,5 @@ __all__ = [
     "pow",
     "sum",
     "mean",
+    "prod",
 ]

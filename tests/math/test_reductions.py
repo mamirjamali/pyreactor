@@ -2,8 +2,11 @@
 import pytest
 
 from pyreactor.tensor import Tensor
-from pyreactor.math import sum as tensor_sum, mean as tensor_mean
-
+from pyreactor.math import (
+    sum as tensor_sum,
+    mean as tensor_mean,
+    prod as tensor_prod,
+)
 from pyreactor.helper.iteration import iter_coordinates
 
 
@@ -423,3 +426,156 @@ def test_mean_empty_reduced_dimension_raises_error():
 
     with pytest.raises(ValueError):
         tensor_mean(tensor, axis=1)
+
+
+
+# --------------------------------------------------
+# Product - Basic
+# --------------------------------------------------
+
+def test_prod_all_elements():
+    tensor = Tensor([2, 3, 4], (3,))
+
+    result = tensor_prod(tensor)
+
+    assert result.shape == ()
+    assert tensor_values(result) == [24]
+
+
+def test_prod_scalar_tensor():
+    tensor = Tensor([7], ())
+
+    result = tensor_prod(tensor)
+
+    assert result.shape == ()
+    assert tensor_values(result) == [7]
+
+
+def test_prod_empty_tensor():
+    tensor = Tensor([], (0,))
+
+    result = tensor_prod(tensor)
+
+    assert result.shape == ()
+    assert tensor_values(result) == [1]
+
+
+def test_prod_does_not_modify_input():
+    tensor = Tensor([2, 3, 4], (3,))
+    original_storage = tensor.storage.copy()
+
+    result = tensor_prod(tensor)
+
+    assert tensor.storage == original_storage
+    assert result.storage is not tensor.storage
+
+
+# --------------------------------------------------
+# Product - Axis
+# --------------------------------------------------
+
+def test_prod_along_axis_0():
+    tensor = Tensor([1, 2, 3, 4, 5, 6], (2, 3))
+
+    result = tensor_prod(tensor, axis=0)
+
+    assert result.shape == (3,)
+    assert tensor_values(result) == [4, 10, 18]
+
+
+def test_prod_along_axis_1():
+    tensor = Tensor([1, 2, 3, 4, 5, 6], (2, 3))
+
+    result = tensor_prod(tensor, axis=1)
+
+    assert result.shape == (2,)
+    assert tensor_values(result) == [6, 120]
+
+
+def test_prod_with_negative_axis():
+    tensor = Tensor([1, 2, 3, 4, 5, 6], (2, 3))
+
+    result = tensor_prod(tensor, axis=-1)
+
+    assert result.shape == (2,)
+    assert tensor_values(result) == [6, 120]
+
+
+# --------------------------------------------------
+# Product - Keepdims
+# --------------------------------------------------
+
+def test_prod_keepdims_axis_0():
+    tensor = Tensor([1, 2, 3, 4, 5, 6], (2, 3))
+
+    result = tensor_prod(tensor, axis=0, keepdims=True)
+
+    assert result.shape == (1, 3)
+    assert tensor_values(result) == [4, 10, 18]
+
+
+def test_prod_keepdims_axis_1():
+    tensor = Tensor([1, 2, 3, 4, 5, 6], (2, 3))
+
+    result = tensor_prod(tensor, axis=1, keepdims=True)
+
+    assert result.shape == (2, 1)
+    assert tensor_values(result) == [6, 120]
+
+
+def test_prod_keepdims_all_elements():
+    tensor = Tensor([1, 2, 3, 4, 5, 6], (2, 3))
+
+    result = tensor_prod(tensor, keepdims=True)
+
+    assert result.shape == (1, 1)
+    assert tensor_values(result) == [720]
+
+
+# --------------------------------------------------
+# Product - Higher Dimensions
+# --------------------------------------------------
+
+def test_prod_3d_axis_1():
+    tensor = Tensor(list(range(1, 9)), (2, 2, 2))
+
+    result = tensor_prod(tensor, axis=1)
+
+    assert result.shape == (2, 2)
+    assert tensor_values(result) == [3, 8, 35, 48]
+
+
+# --------------------------------------------------
+# Product - Non-contiguous Views
+# --------------------------------------------------
+
+def test_prod_non_contiguous_view():
+    tensor = Tensor([1, 2, 3, 4, 5, 6], (2, 3))
+    view = tensor[:, ::2]
+
+    result = tensor_prod(view, axis=1)
+
+    assert result.shape == (2,)
+    assert tensor_values(result) == [3, 24]
+
+
+# --------------------------------------------------
+# Product - Empty Dimensions
+# --------------------------------------------------
+
+def test_prod_empty_reduced_dimension():
+    tensor = Tensor([], (2, 0, 3))
+
+    result = tensor_prod(tensor, axis=1)
+
+    assert result.shape == (2, 3)
+    assert tensor_values(result) == [1, 1, 1, 1, 1, 1]
+
+
+def test_prod_empty_output_dimension():
+    tensor = Tensor([], (0, 3))
+
+    result = tensor_prod(tensor, axis=1)
+
+    assert result.shape == (0,)
+    assert tensor_values(result) == []
