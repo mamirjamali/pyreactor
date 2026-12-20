@@ -7,6 +7,7 @@ from pyreactor.math.functions import (
     tan,
     pow,
     sum,
+    mean,
 )
 
 __all__ = [
@@ -18,4 +19,5 @@ __all__ = [
     "tan",
     "pow",
     "sum",
+    "mean",
 ]

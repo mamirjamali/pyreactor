@@ -104,3 +104,53 @@ def sum(tensor, axis=None, keepdims=False):
         result.append(total)
 
     return Tensor(result, output_shape)
+
+
+def mean(tensor, axis=None, keepdims=False):
+    # Mean of all elements.
+    if axis is None:
+        count = python_math.prod(tensor.shape)
+
+        if count == 0:
+            raise ValueError("mean of empty tensor is undefined")
+
+        total = sum(tensor)
+
+        if keepdims:
+            output_shape = (1,) * len(tensor.shape)
+        else:
+            output_shape = ()
+
+        return Tensor(
+            [total.storage[0] / count],
+            output_shape
+        )
+
+    ndim = len(tensor.shape)
+
+    # Normalize negative axis.
+    if axis < 0:
+        axis += ndim
+
+    # Validate axis.
+    if axis < 0 or axis >= ndim:
+        raise ValueError("axis out of range")
+
+    count = tensor.shape[axis]
+
+    if count == 0:
+        raise ValueError("mean of empty tensor is undefined")
+
+    # Reuse sum reduction.
+    total = sum(
+        tensor,
+        axis=axis,
+        keepdims=keepdims
+    )
+
+    result = [
+        value / count
+        for value in total.storage
+    ]
+
+    return Tensor(result, total.shape)

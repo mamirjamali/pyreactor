@@ -2,7 +2,7 @@
 import pytest
 
 from pyreactor.tensor import Tensor
-from pyreactor.math import sum as tensor_sum
+from pyreactor.math import sum as tensor_sum, mean as tensor_mean
 
 from pyreactor.helper.iteration import iter_coordinates
 
@@ -284,3 +284,142 @@ def test_sum_keepdims_false_preserves_existing_behavior():
 
     assert result.shape == (2,)
     assert tensor_values(result) == [6, 15]
+
+
+# --------------------------------------------------
+# Mean - Basic
+# --------------------------------------------------
+
+def test_mean_all_elements():
+    tensor = Tensor([2, 4, 6, 8], (4,))
+
+    result = tensor_mean(tensor)
+
+    assert result.shape == ()
+    assert tensor_values(result) == [5.0]
+
+
+def test_mean_scalar_tensor():
+    tensor = Tensor([7], ())
+
+    result = tensor_mean(tensor)
+
+    assert result.shape == ()
+    assert tensor_values(result) == [7.0]
+
+
+def test_mean_does_not_modify_input():
+    tensor = Tensor([2, 4, 6, 8], (4,))
+    original_storage = tensor.storage.copy()
+
+    result = tensor_mean(tensor)
+
+    assert tensor.storage == original_storage
+    assert result.storage is not tensor.storage
+
+
+# --------------------------------------------------
+# Mean - Axis
+# --------------------------------------------------
+
+def test_mean_along_axis_0():
+    tensor = Tensor([1, 2, 3, 4, 5, 6], (2, 3))
+
+    result = tensor_mean(tensor, axis=0)
+
+    assert result.shape == (3,)
+    assert tensor_values(result) == [2.5, 3.5, 4.5]
+
+
+def test_mean_along_axis_1():
+    tensor = Tensor([1, 2, 3, 4, 5, 6], (2, 3))
+
+    result = tensor_mean(tensor, axis=1)
+
+    assert result.shape == (2,)
+    assert tensor_values(result) == [2.0, 5.0]
+
+
+def test_mean_with_negative_axis():
+    tensor = Tensor([1, 2, 3, 4, 5, 6], (2, 3))
+
+    result = tensor_mean(tensor, axis=-1)
+
+    assert result.shape == (2,)
+    assert tensor_values(result) == [2.0, 5.0]
+
+
+# --------------------------------------------------
+# Mean - Keepdims
+# --------------------------------------------------
+
+def test_mean_keepdims_axis_0():
+    tensor = Tensor([1, 2, 3, 4, 5, 6], (2, 3))
+
+    result = tensor_mean(tensor, axis=0, keepdims=True)
+
+    assert result.shape == (1, 3)
+    assert tensor_values(result) == [2.5, 3.5, 4.5]
+
+
+def test_mean_keepdims_axis_1():
+    tensor = Tensor([1, 2, 3, 4, 5, 6], (2, 3))
+
+    result = tensor_mean(tensor, axis=1, keepdims=True)
+
+    assert result.shape == (2, 1)
+    assert tensor_values(result) == [2.0, 5.0]
+
+
+def test_mean_keepdims_all_elements():
+    tensor = Tensor([1, 2, 3, 4, 5, 6], (2, 3))
+
+    result = tensor_mean(tensor, keepdims=True)
+
+    assert result.shape == (1, 1)
+    assert tensor_values(result) == [3.5]
+
+
+# --------------------------------------------------
+# Mean - Higher Dimensions
+# --------------------------------------------------
+
+def test_mean_3d_axis_1():
+    tensor = Tensor(list(range(1, 9)), (2, 2, 2))
+
+    result = tensor_mean(tensor, axis=1)
+
+    assert result.shape == (2, 2)
+    assert tensor_values(result) == [2.0, 3.0, 6.0, 7.0]
+
+
+# --------------------------------------------------
+# Mean - Non-contiguous View
+# --------------------------------------------------
+
+def test_mean_non_contiguous_view():
+    tensor = Tensor([1, 2, 3, 4, 5, 6], (2, 3))
+    view = tensor[:, ::2]
+
+    result = tensor_mean(view, axis=1)
+
+    assert result.shape == (2,)
+    assert tensor_values(result) == [2.0, 5.0]
+
+
+# --------------------------------------------------
+# Mean - Empty Tensor
+# --------------------------------------------------
+
+def test_mean_empty_tensor_raises_error():
+    tensor = Tensor([], (0,))
+
+    with pytest.raises(ValueError):
+        tensor_mean(tensor)
+
+
+def test_mean_empty_reduced_dimension_raises_error():
+    tensor = Tensor([], (2, 0, 3))
+
+    with pytest.raises(ValueError):
+        tensor_mean(tensor, axis=1)
