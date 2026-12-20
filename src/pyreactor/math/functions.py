@@ -221,3 +221,99 @@ def prod(tensor, axis=None, keepdims=False):
         result.append(total)
 
     return Tensor(result, output_shape)
+
+
+
+def min(tensor, axis=None, keepdims=False):
+    # Minimum of all elements.
+    if axis is None:
+        if python_math.prod(tensor.shape) == 0:
+            raise ValueError("min of empty tensor is undefined")
+
+        first_coord = next(iter_coordinates(tensor.shape))
+        minimum = tensor._get_integer_indexed(first_coord)
+
+        for coord in iter_coordinates(tensor.shape):
+            value = tensor._get_integer_indexed(coord)
+
+            if value < minimum:
+                minimum = value
+
+        if keepdims:
+            output_shape = (1,) * len(tensor.shape)
+        else:
+            output_shape = ()
+
+        return Tensor([minimum], output_shape)
+
+    ndim = len(tensor.shape)
+
+    # Normalize negative axis.
+    if axis < 0:
+        axis += ndim
+
+    # Validate axis.
+    if axis < 0 or axis >= ndim:
+        raise ValueError("axis out of range")
+
+    if tensor.shape[axis] == 0:
+        raise ValueError("min of empty tensor is undefined")
+
+    # Calculate output shape.
+    if keepdims:
+        output_shape = (
+            tensor.shape[:axis]
+            + (1,)
+            + tensor.shape[axis + 1:]
+        )
+    else:
+        output_shape = (
+            tensor.shape[:axis]
+            + tensor.shape[axis + 1:]
+        )
+
+    result = []
+
+    # Iterate over output coordinates.
+    for output_coord in iter_coordinates(output_shape):
+
+        # Get the first value along the reduced axis.
+        if keepdims:
+            first_coord = (
+                output_coord[:axis]
+                + (0,)
+                + output_coord[axis + 1:]
+            )
+        else:
+            first_coord = (
+                output_coord[:axis]
+                + (0,)
+                + output_coord[axis:]
+            )
+
+        minimum = tensor._get_integer_indexed(first_coord)
+
+        # Compare the remaining values.
+        for axis_index in range(1, tensor.shape[axis]):
+
+            if keepdims:
+                input_coord = (
+                    output_coord[:axis]
+                    + (axis_index,)
+                    + output_coord[axis + 1:]
+                )
+            else:
+                input_coord = (
+                    output_coord[:axis]
+                    + (axis_index,)
+                    + output_coord[axis:]
+                )
+
+            value = tensor._get_integer_indexed(input_coord)
+
+            if value < minimum:
+                minimum = value
+
+        result.append(minimum)
+
+    return Tensor(result, output_shape)

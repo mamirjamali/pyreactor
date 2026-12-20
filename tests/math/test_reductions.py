@@ -6,6 +6,7 @@ from pyreactor.math import (
     sum as tensor_sum,
     mean as tensor_mean,
     prod as tensor_prod,
+    min as tensor_min,
 )
 from pyreactor.helper.iteration import iter_coordinates
 
@@ -579,3 +580,142 @@ def test_prod_empty_output_dimension():
 
     assert result.shape == (0,)
     assert tensor_values(result) == []
+
+
+# --------------------------------------------------
+# Minimum - Basic
+# --------------------------------------------------
+
+def test_min_all_elements():
+    tensor = Tensor([8, 3, 9, 2, 5], (5,))
+
+    result = tensor_min(tensor)
+
+    assert result.shape == ()
+    assert tensor_values(result) == [2]
+
+
+def test_min_scalar_tensor():
+    tensor = Tensor([7], ())
+
+    result = tensor_min(tensor)
+
+    assert result.shape == ()
+    assert tensor_values(result) == [7]
+
+
+def test_min_does_not_modify_input():
+    tensor = Tensor([8, 3, 9, 2, 5], (5,))
+    original_storage = tensor.storage.copy()
+
+    result = tensor_min(tensor)
+
+    assert tensor.storage == original_storage
+    assert result.storage is not tensor.storage
+
+
+# --------------------------------------------------
+# Minimum - Axis
+# --------------------------------------------------
+
+def test_min_along_axis_0():
+    tensor = Tensor([8, 3, 9, 2, 5, 6], (2, 3))
+
+    result = tensor_min(tensor, axis=0)
+
+    assert result.shape == (3,)
+    assert tensor_values(result) == [2, 3, 6]
+
+
+def test_min_along_axis_1():
+    tensor = Tensor([8, 3, 9, 2, 5, 6], (2, 3))
+
+    result = tensor_min(tensor, axis=1)
+
+    assert result.shape == (2,)
+    assert tensor_values(result) == [3, 2]
+
+
+def test_min_with_negative_axis():
+    tensor = Tensor([8, 3, 9, 2, 5, 6], (2, 3))
+
+    result = tensor_min(tensor, axis=-1)
+
+    assert result.shape == (2,)
+    assert tensor_values(result) == [3, 2]
+
+
+# --------------------------------------------------
+# Minimum - Keepdims
+# --------------------------------------------------
+
+def test_min_keepdims_axis_0():
+    tensor = Tensor([8, 3, 9, 2, 5, 6], (2, 3))
+
+    result = tensor_min(tensor, axis=0, keepdims=True)
+
+    assert result.shape == (1, 3)
+    assert tensor_values(result) == [2, 3, 6]
+
+
+def test_min_keepdims_axis_1():
+    tensor = Tensor([8, 3, 9, 2, 5, 6], (2, 3))
+
+    result = tensor_min(tensor, axis=1, keepdims=True)
+
+    assert result.shape == (2, 1)
+    assert tensor_values(result) == [3, 2]
+
+
+def test_min_keepdims_all_elements():
+    tensor = Tensor([8, 3, 9, 2, 5, 6], (2, 3))
+
+    result = tensor_min(tensor, keepdims=True)
+
+    assert result.shape == (1, 1)
+    assert tensor_values(result) == [2]
+
+
+# --------------------------------------------------
+# Minimum - Higher Dimensions
+# --------------------------------------------------
+
+def test_min_3d_axis_1():
+    tensor = Tensor(list(range(1, 9)), (2, 2, 2))
+
+    result = tensor_min(tensor, axis=1)
+
+    assert result.shape == (2, 2)
+    assert tensor_values(result) == [1, 2, 5, 6]
+
+
+# --------------------------------------------------
+# Minimum - Non-contiguous Views
+# --------------------------------------------------
+
+def test_min_non_contiguous_view():
+    tensor = Tensor([8, 3, 9, 2, 5, 6], (2, 3))
+    view = tensor[:, ::2]
+
+    result = tensor_min(view, axis=1)
+
+    assert result.shape == (2,)
+    assert tensor_values(result) == [8, 2]
+
+
+# --------------------------------------------------
+# Minimum - Empty Dimensions
+# --------------------------------------------------
+
+def test_min_empty_tensor_raises_error():
+    tensor = Tensor([], (0,))
+
+    with pytest.raises(ValueError):
+        tensor_min(tensor)
+
+
+def test_min_empty_reduced_dimension_raises_error():
+    tensor = Tensor([], (2, 0, 3))
+
+    with pytest.raises(ValueError):
+        tensor_min(tensor, axis=1)
