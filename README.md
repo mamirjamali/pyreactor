@@ -22,18 +22,22 @@ The project focuses on understanding Tensor internals, memory management, numeri
 ## Project Structure
 
 ```text
-src/
-└── pyreactor/
-    ├── tensor.py
-    ├── helper/
-    │   ├── iteration.py
-    │   └── validation.py
-    │   └── broadcasting.py
-    └── operations/
-        └── arithmetic.py
+pyreactor/
+├── tensor.py
+├── helper/
+│   ├── iteration.py
+│   ├── broadcasting.py
+│   ├── validation.py
+│   └── reduction.py
+├── operations/
+│   ├── elementwise.py
+│   └── unary_elementwise.py
+└── math/
+    ├── __init__.py
+    └── functions.py
 
 tests/
-└── test_tensor.py
+└── test_*.py
 ```
 
 ## Usage
